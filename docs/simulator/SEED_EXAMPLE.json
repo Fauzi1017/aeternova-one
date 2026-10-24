@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Aeternova Family Home",
+    "currency": "IDR"
+  },
+  "settings": {
+    "timezone": "Asia/Jakarta",
+    "simulationDate": "2026-09-01",
+    "timeStepMinutes": 15,
+    "tariffPerKwh": 1444
+  },
+  "nodes": [
+    {"id":"solar-1","type":"solar_panel","position":{"x":100,"y":100},"data":{"name":"Solar Array","ratedPowerW":550,"quantity":6}},
+    {"id":"inv-1","type":"hybrid_inverter","position":{"x":420,"y":100},"data":{"name":"5kW Hybrid Inverter","ratedAcKw":5,"maxPvKwp":6.5,"efficiency":0.97}},
+    {"id":"bat-1","type":"battery","position":{"x":420,"y":300},"data":{"name":"10kWh Battery","capacityKwh":10,"initialSoc":0.8,"minSoc":0.2,"maxChargeKw":5,"maxDischargeKw":5}},
+    {"id":"grid-1","type":"grid","position":{"x":700,"y":100},"data":{"name":"PLN Grid","tariffPerKwh":1444}},
+    {"id":"ac-1","type":"appliance","position":{"x":700,"y":260},"data":{"name":"AC Bedroom","runningWatts":900,"standbyWatts":10,"quantity":1,"dutyCycle":0.8,"schedule":{"start":"18:00","end":"23:00","days":[1,2,3,4,5,6,7]}}},
+    {"id":"fridge-1","type":"appliance","position":{"x":700,"y":390},"data":{"name":"Refrigerator","runningWatts":120,"standbyWatts":5,"quantity":1,"dutyCycle":0.45,"schedule":{"start":"00:00","end":"23:59","days":[1,2,3,4,5,6,7]}}},
+    {"id":"tv-1","type":"appliance","position":{"x":700,"y":520},"data":{"name":"TV","runningWatts":100,"standbyWatts":2,"quantity":1,"dutyCycle":1,"schedule":{"start":"19:00","end":"22:00","days":[1,2,3,4,5,6,7]}}},
+    {"id":"pump-1","type":"appliance","position":{"x":700,"y":650},"data":{"name":"Water Pump","runningWatts":250,"standbyWatts":0,"quantity":1,"dutyCycle":1,"schedule":{"start":"06:00","end":"07:00","days":[1,2,3,4,5,6,7]}}}
+  ],
+  "edges": [
+    {"id":"e1","source":"solar-1","target":"inv-1","targetHandle":"pv_in"},
+    {"id":"e2","source":"bat-1","target":"inv-1","targetHandle":"battery"},
+    {"id":"e3","source":"inv-1","target":"grid-1","targetHandle":"ac"},
+    {"id":"e4","source":"inv-1","target":"ac-1","targetHandle":"ac"},
+    {"id":"e5","source":"inv-1","target":"fridge-1","targetHandle":"ac"},
+    {"id":"e6","source":"inv-1","target":"tv-1","targetHandle":"ac"},
+    {"id":"e7","source":"inv-1","target":"pump-1","targetHandle":"ac"}
+  ]
+}

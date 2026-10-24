@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Preliminary solar recommendation",
+    "description": "",
+    "currency": "IDR",
+    "createdAt": "2026-09-28T14:29:23.865Z"
+  },
+  "settings": {
+    "timezone": "Asia/Jakarta",
+    "simulationDate": "2026-09-28",
+    "timeStepMinutes": 15,
+    "tariffPerKwh": 1444,
+    "cellTemperatureC": 45,
+    "irradianceScale": 1,
+    "gridEnabled": true,
+    "exportEnabled": false,
+    "exportRatePerKwh": 0
+  },
+  "nodes": [
+    {
+      "id": "solar-1",
+      "type": "solar_panel",
+      "position": {
+        "x": -20,
+        "y": -140
+      },
+      "data": {
+        "name": "Rooftop solar array",
+        "quantity": 4,
+        "notes": "",
+        "ratedPowerW": 550,
+        "efficiency": 21.5,
+        "temperatureCoefficient": -0.0035,
+        "shadingFactor": 1,
+        "tiltDeg": 15,
+        "azimuthDeg": 180,
+        "voltageV": 41
+      }
+    },
+    {
+      "id": "inv-1",
+      "type": "hybrid_inverter",
+      "position": {
+        "x": 355,
+        "y": 185
+      },
+      "data": {
+        "name": "5 kW hybrid inverter",
+        "quantity": 1,
+        "notes": "",
+        "ratedAcKw": 5,
+        "maxPvKwp": 2.2,
+        "efficiency": 0.97,
+        "maxChargeKw": 5,
+        "maxDischargeKw": 5,
+        "voltageV": 230
+      }
+    },
+    {
+      "id": "bat-1",
+      "type": "battery",
+      "position": {
+        "x": 0,
+        "y": 140
+      },
+      "data": {
+        "name": "10 kWh battery",
+        "quantity": 1,
+        "notes": "",
+        "capacityKwh": 20,
+        "initialSoc": 0.8,
+        "minSoc": 0.2,
+        "maxChargeKw": 5,
+        "maxDischargeKw": 5,
+        "chargeEfficiency": 0.95,
+        "dischargeEfficiency": 0.95,
+        "voltageV": 48
+      }
+    },
+    {
+      "id": "grid-1",
+      "type": "grid",
+      "position": {
+        "x": -20,
+        "y": 340
+      },
+      "data": {
+        "name": "PLN grid",
+        "quantity": 1,
+        "notes": "",
+        "voltageV": 230,
+        "tariffPerKwh": 1444,
+        "exportEnabled": false,
+        "exportRatePerKwh": 0,
+        "enabled": true
+      }
+    },
+    {
+      "id": "ac-1",
+      "type": "appliance",
+      "position": {
+        "x": 680,
+        "y": -100
+      },
+      "data": {
+        "name": "AC 1 PK",
+        "quantity": 1,
+        "notes": "",
+        "runningWatts": 900,
+        "standbyWatts": 0,
+        "dutyCycle": 0.8,
+        "voltageV": 230,
+        "schedule": {
+          "start": "18:00",
+          "end": "23:00",
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "fridge-1",
+      "type": "appliance",
+      "position": {
+        "x": 690,
+        "y": 100
+      },
+      "data": {
+        "name": "Refrigerator",
+        "quantity": 1,
+        "notes": "",
+        "runningWatts": 120,
+        "standbyWatts": 5,
+        "dutyCycle": 0.45,
+        "voltageV": 230,
+        "schedule": {
+          "start": "00:00",
+          "end": "00:00",
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "tv-1",
+      "type": "appliance",
+      "position": {
+        "x": 690,
+        "y": 240
+      },
+      "data": {
+        "name": "LED TV",
+        "quantity": 1,
+        "notes": "",
+        "runningWatts": 100,
+        "standbyWatts": 0,
+        "dutyCycle": 1,
+        "voltageV": 230,
+        "schedule": {
+          "start": "19:00",
+          "end": "22:00",
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "pump-1",
+      "type": "appliance",
+      "position": {
+        "x": 690,
+        "y": 380
+      },
+      "data": {
+        "name": "Water pump",
+        "quantity": 1,
+        "notes": "",
+        "runningWatts": 250,
+        "standbyWatts": 0,
+        "dutyCycle": 1,
+        "voltageV": 230,
+        "schedule": {
+          "start": "06:00",
+          "end": "07:00",
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "lights-1",
+      "type": "appliance",
+      "position": {
+        "x": 690,
+        "y": 520
+      },
+      "data": {
+        "name": "Lamp",
+        "quantity": 8,
+        "notes": "",
+        "runningWatts": 10,
+        "standbyWatts": 0,
+        "dutyCycle": 1,
+        "voltageV": 230,
+        "schedule": {
+          "start": "18:00",
+          "end": "23:00",
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "solar-inv",
+      "source": "solar-1",
+      "target": "inv-1",
+      "sourceHandle": "pv_out",
+      "targetHandle": "pv_in"
+    },
+    {
+      "id": "battery-inv",
+      "source": "bat-1",
+      "target": "inv-1",
+      "sourceHandle": "dc",
+      "targetHandle": "battery"
+    },
+    {
+      "id": "grid-inv",
+      "source": "grid-1",
+      "target": "inv-1",
+      "sourceHandle": "ac",
+      "targetHandle": "grid"
+    },
+    {
+      "id": "inv-ac-1",
+      "source": "inv-1",
+      "target": "ac-1",
+      "sourceHandle": "ac_out",
+      "targetHandle": "ac"
+    },
+    {
+      "id": "inv-fridge-1",
+      "source": "inv-1",
+      "target": "fridge-1",
+      "sourceHandle": "ac_out",
+      "targetHandle": "ac"
+    },
+    {
+      "id": "inv-tv-1",
+      "source": "inv-1",
+      "target": "tv-1",
+      "sourceHandle": "ac_out",
+      "targetHandle": "ac"
+    },
+    {
+      "id": "inv-pump-1",
+      "source": "inv-1",
+      "target": "pump-1",
+      "sourceHandle": "ac_out",
+      "targetHandle": "ac"
+    },
+    {
+      "id": "inv-lights-1",
+      "source": "inv-1",
+      "target": "lights-1",
+      "sourceHandle": "ac_out",
+      "targetHandle": "ac"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Interactive household demo",
+    "currency": "IDR"
+  },
+  "settings": {
+    "simulationDate": "2026-09-01",
+    "timeStepMinutes": 15
+  },
+  "nodes": [
+    {
+      "id": "inverter",
+      "type": "hybrid_inverter",
+      "position": {
+        "x": 350,
+        "y": 330
+      },
+      "data": {
+        "name": "Hybrid inverter",
+        "ratedAcKw": 1
+      }
+    },
+    {
+      "id": "grid",
+      "type": "grid",
+      "position": {
+        "x": 350,
+        "y": 0
+      },
+      "data": {
+        "name": "PLN grid"
+      }
+    },
+    {
+      "id": "battery",
+      "type": "battery",
+      "position": {
+        "x": 40,
+        "y": 330
+      },
+      "data": {
+        "name": "Battery 48 V"
+      }
+    },
+    {
+      "id": "breaker",
+      "type": "breaker",
+      "position": {
+        "x": 660,
+        "y": 330
+      },
+      "data": {
+        "name": "MCB AC",
+        "closed": true
+      }
+    },
+    {
+      "id": "fan",
+      "type": "appliance",
+      "position": {
+        "x": 960,
+        "y": 0
+      },
+      "data": {
+        "name": "Kipas angin",
+        "deviceKind": "fan",
+        "runningWatts": 45,
+        "switchedOn": true,
+        "schedule": {
+          "start": "00:00",
+          "end": "00:00",
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "lamp",
+      "type": "appliance",
+      "position": {
+        "x": 960,
+        "y": 330
+      },
+      "data": {
+        "name": "Lampu LED",
+        "deviceKind": "lamp",
+        "runningWatts": 10,
+        "switchedOn": true,
+        "schedule": {
+          "start": "00:00",
+          "end": "00:00",
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "0",
+      "source": "grid",
+      "sourceHandle": "ac",
+      "target": "inverter",
+      "targetHandle": "grid"
+    },
+    {
+      "id": "1",
+      "source": "battery",
+      "sourceHandle": "dc",
+      "target": "inverter",
+      "targetHandle": "battery"
+    },
+    {
+      "id": "2",
+      "source": "inverter",
+      "sourceHandle": "ac_out",
+      "target": "breaker",
+      "targetHandle": "in"
+    },
+    {
+      "id": "3",
+      "source": "breaker",
+      "sourceHandle": "out",
+      "target": "fan",
+      "targetHandle": "ac"
+    },
+    {
+      "id": "4",
+      "source": "breaker",
+      "sourceHandle": "out",
+      "target": "lamp",
+      "targetHandle": "ac"
+    }
+  ]
+}
