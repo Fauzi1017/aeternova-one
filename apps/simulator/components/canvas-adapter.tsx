@@ -1,259 +1,302 @@
 "use client";
-import { useCallback, useMemo, useEffect } from "react";
+import { useMemo, useState, useCallback } from "react";
 import {
-  ReactFlow,
-  ReactFlowProvider,
-  Background,
-  Controls,
-  MiniMap,
-  useReactFlow,
-  type Connection,
-  applyNodeChanges,
-  applyEdgeChanges,
-} from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
-import { library, connectionError } from "@aeternova/component-catalog";
+  CanvasSurface,
+  type PortEndpoint,
+  type Point,
+} from "@aeternova/canvas";
+import "@aeternova/canvas/styles.css";
+import {
+  library,
+  connectionError,
+  normalizeEdge,
+  portsFor,
+} from "@aeternova/component-catalog";
+import type { ProjectDocument } from "@aeternova/schema";
+import { simulate } from "@aeternova/simulation-engine";
 import { useEditor } from "../stores/editor";
 import { EnergyNode } from "./nodes/energy-node";
-import { simulate } from "@aeternova/simulation-engine";
+import { terminalLayout } from "./nodes/terminals";
 import { CableEdge } from "./edges/cable-edge";
-import { portsFor } from "@aeternova/component-catalog";
-import { normalizeEdge } from "@aeternova/component-catalog";
-const nodeTypes = { energy: EnergyNode };
-const edgeTypes = { cable: CableEdge };
-function Canvas({ readOnly }: { readOnly: boolean }) {
+
+export function CanvasAdapter({ readOnly = false }: { readOnly?: boolean }) {
+  const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const project = useEditor((s) => s.project),
     selected = useEditor((s) => s.selectedIds),
     running = useEditor((s) => s.running),
     timeIndex = useEditor((s) => s.timeIndex);
+  const [readOnlyPreferences, setReadOnlyPreferences] = useState<NonNullable<
+    ProjectDocument["settings"]["canvas"]
+  > | null>(null);
+  const preferences = (readOnly ? readOnlyPreferences : null) ??
+    project.settings.canvas ?? {
+      renderMode: "3d" as const,
+      angle: 18,
+      gridSize: 20 as const,
+      background: "#f5f7f3",
+    };
+  const { renderMode, angle, gridSize, background } = preferences;
+  const customize = (patch: Partial<typeof preferences>) => {
+    if (readOnly) {
+      setReadOnlyPreferences({ ...preferences, ...patch });
+      return;
+    }
+    const state = useEditor.getState();
+    state.setProject(
+      {
+        ...state.project,
+        settings: {
+          ...state.project.settings,
+          canvas: { ...preferences, ...patch },
+        },
+      },
+      false,
+    );
+  };
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const onWebGLUnavailable = useCallback(() => setWebglUnavailable(true), []);
+  const effectiveMode = webglUnavailable ? "2d" : renderMode;
   const simulation = useMemo(() => simulate(project), [project]);
   const step = simulation.steps[timeIndex];
   const edges = useMemo(
     () => project.edges.map((e) => normalizeEdge(project.nodes, e)),
     [project],
   );
-  const { screenToFlowPosition, fitView } = useReactFlow();
-  const nodes = useMemo(
+  const layouts = useMemo(
     () =>
-      project.nodes.map((n) => ({
-        id: n.id,
-        type: "energy",
-        position: n.position,
-        data: {
-          component: n,
-          edges,
-          readOnly,
-          power: step.devices[n.id],
-          inverter: step.inverters[n.id],
-        },
-        selected: selected.includes(n.id),
-      })),
-    [project.nodes, selected, edges, readOnly, step],
+      new Map(
+        project.nodes.map((n) => [
+          n.id,
+          terminalLayout(n, effectiveMode, angle),
+        ]),
+      ),
+    [project.nodes, effectiveMode, angle],
   );
-  const onConnect = useCallback(
-    (c: Connection) => {
-      if (readOnly) return;
-      useEditor.getState().connect({
-        source: c.source,
-        target: c.target,
-        sourceHandle: c.sourceHandle || undefined,
-        targetHandle: c.targetHandle || undefined,
-      });
-    },
-    [readOnly],
-  );
-  useEffect(() => {
-    const fit = () => {
-      void fitView({ padding: 0.2, duration: 200 });
+  const connect = (from: PortEndpoint, to: PortEndpoint) => {
+    if (readOnly) return;
+    let edge = {
+      source: from.nodeId,
+      target: to.nodeId,
+      sourceHandle: from.handle,
+      targetHandle: to.handle,
     };
-    window.addEventListener("aeternova:fit", fit);
-    return () => window.removeEventListener("aeternova:fit", fit);
-  }, [fitView]);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest("input,textarea,select,dialog"))
-        return;
-      if (
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        e.key.toLowerCase() === "f"
-      ) {
-        e.preventDefault();
-        void fitView({ padding: 0.2 });
-      }
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [fitView]);
+    const fromNode = project.nodes.find((n) => n.id === from.nodeId),
+      toNode = project.nodes.find((n) => n.id === to.nodeId);
+    if (!fromNode || !toNode) return;
+    const a = portsFor(fromNode).find((p) => p.id === from.handle),
+      b = portsFor(toNode).find((p) => p.id === to.handle);
+    if (a?.direction === "input" || b?.direction === "output")
+      edge = {
+        source: to.nodeId,
+        target: from.nodeId,
+        sourceHandle: to.handle,
+        targetHandle: from.handle,
+      };
+    const error = connectionError(project.nodes, { ...edge, id: "check" });
+    if (error) {
+      useEditor.getState().notify(error);
+      return;
+    }
+    useEditor.getState().connect(edge);
+  };
+  const move = (positions: Record<string, Point>) => {
+    const state = useEditor.getState();
+    state.setProject(
+      {
+        ...state.project,
+        nodes: state.project.nodes.map((n) =>
+          positions[n.id] ? { ...n, position: positions[n.id] } : n,
+        ),
+      },
+      false,
+    );
+  };
   return (
     <div className="canvas-region" aria-label="Solar system design canvas">
-      <ReactFlow
-        nodes={nodes}
-        edges={edges.map((e) => {
-          const source = project.nodes.find((n) => n.id === e.source);
-          const target = project.nodes.find((n) => n.id === e.target);
-          const domain = source
-            ? portsFor(source).find((p) => p.id === e.sourceHandle)?.domain ||
-              "ac"
-            : "ac";
-          const open =
-            source?.data.closed === false || target?.data.closed === false;
-          const load = step.devices[e.target] || step.devices[e.source];
-          return {
-            ...e,
-            type: "cable",
-            data: {
-              domain,
-              running: running && !open && (!load || load.suppliedW > 0),
-            },
-          };
-        })}
-        edgeTypes={edgeTypes}
-        connectionLineStyle={{
-          stroke: "#647780",
-          strokeWidth: 4,
-          strokeLinecap: "round",
+      <CanvasSurface
+        nodes={project.nodes.map((n) => ({
+          ...n,
+          selected: selected.includes(n.id),
+        }))}
+        readOnly={readOnly}
+        theme={{ gridSize, background }}
+        onSelect={(id, additive) => {
+          useEditor.getState().select(id, additive);
+          setSelectedEdge(null);
         }}
-        nodeTypes={nodeTypes}
-        onNodesChange={(changes) => {
-          const selection = changes.filter((c) => c.type === "select");
-          if (selection.length) {
-            const ids = new Set(useEditor.getState().selectedIds);
-            for (const c of selection) {
-              if (c.selected) ids.add(c.id);
-              else ids.delete(c.id);
-            }
-            useEditor.setState({
-              selectedIds: [...ids],
-              selectedId: [...ids].at(-1) || null,
+        onMove={move}
+        onDragStart={() => useEditor.getState().checkpoint()}
+        onConnect={connect}
+        onDelete={() => {
+          const state = useEditor.getState();
+          if (selectedEdge) {
+            state.setProject({
+              ...state.project,
+              edges: state.project.edges.filter((e) => e.id !== selectedEdge),
             });
-          }
-          if (readOnly) return;
-          const remove = changes
-            .filter((c) => c.type === "remove")
-            .map((c) => c.id);
-          if (remove.length) {
-            useEditor.getState().remove(remove);
-            return;
-          }
-          const positions = changes.filter((c) => c.type === "position");
-          if (positions.length) {
-            const next = applyNodeChanges(positions, nodes);
-            useEditor.getState().setProject(
-              {
-                ...project,
-                nodes: project.nodes.map((n) => ({
-                  ...n,
-                  position:
-                    next.find((x) => x.id === n.id)?.position || n.position,
-                })),
-              },
-              false,
+            setSelectedEdge(null);
+          } else state.remove(state.selectedIds);
+        }}
+        onDropComponent={(raw, position) => {
+          if (/^\d+$/.test(raw) && library[Number(raw)])
+            useEditor.getState().add(library[Number(raw)], position);
+        }}
+        renderNode={(node) => {
+          const n = project.nodes.find((n) => n.id === node.id)!;
+          return (
+            <EnergyNode
+              selected={node.selected}
+              data={{
+                component: n,
+                edges,
+                readOnly,
+                power: step.devices[n.id],
+                inverter: step.inverters[n.id],
+                renderMode: effectiveMode,
+                angle,
+                onWebGLUnavailable,
+              }}
+            />
+          );
+        }}
+        renderEdges={() =>
+          edges.map((edge, index) => {
+            const source = project.nodes.find((n) => n.id === edge.source),
+              target = project.nodes.find((n) => n.id === edge.target);
+            const from = layouts
+                .get(edge.source)
+                ?.find((p) => p.id === edge.sourceHandle),
+              to = layouts
+                .get(edge.target)
+                ?.find((p) => p.id === edge.targetHandle);
+            if (!source || !target || !from || !to) return null;
+            const load = step.devices[edge.target] || step.devices[edge.source];
+            return (
+              <g
+                key={edge.id}
+                className="canvas-edge"
+                data-id={edge.id}
+                onPointerDown={(event) => {
+                  event.stopPropagation();
+                }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setSelectedEdge(edge.id);
+                  (
+                    event.currentTarget.closest(
+                      ".aeternova-canvas",
+                    ) as HTMLElement
+                  )?.focus({ preventScroll: true });
+                }}
+              >
+                <CableEdge
+                  id={edge.id}
+                  sourceX={source.position.x + from.x}
+                  sourceY={source.position.y + from.y}
+                  targetX={target.position.x + to.x}
+                  targetY={target.position.y + to.y}
+                  sourcePosition={from.position}
+                  targetPosition={to.position}
+                  selected={selectedEdge === edge.id}
+                  data={{
+                    domain: from.domain,
+                    conductor: from.conductor ?? "positive",
+                    cable: edge.cable,
+                    wireLabel: `W${String(index + 1).padStart(2, "0")}`,
+                    readOnly,
+                    running:
+                      running &&
+                      source.data.closed !== false &&
+                      target.data.closed !== false &&
+                      (!load || load.suppliedW > 0),
+                  }}
+                />
+              </g>
             );
-          }
-        }}
-        onEdgesChange={(changes) => {
-          if (readOnly) return;
-          const removals = changes.filter((c) => c.type === "remove");
-          if (removals.length)
-            useEditor.getState().setProject({
-              ...project,
-              edges: applyEdgeChanges(removals, project.edges),
-            });
-        }}
-        onNodeDragStart={() => {
-          if (!readOnly) useEditor.getState().checkpoint();
-        }}
-        onNodeClick={(event, node) =>
-          useEditor.getState().select(node.id, event.shiftKey)
-        }
-        onPaneClick={() => useEditor.getState().select(null)}
-        onConnect={onConnect}
-        isValidConnection={(c) =>
-          !readOnly &&
-          !connectionError(project.nodes, {
-            id: "check",
-            source: c.source,
-            target: c.target,
-            sourceHandle: c.sourceHandle || undefined,
-            targetHandle: c.targetHandle || undefined,
           })
         }
-        onDragOver={(e) => {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "copy";
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          if (readOnly) return;
-          const raw = e.dataTransfer.getData("application/aeternova-component");
-          if (!/^\d+$/.test(raw)) return;
-          const index = Number(raw);
-          const def = library[index];
-          if (def)
-            useEditor
-              .getState()
-              .add(def, screenToFlowPosition({ x: e.clientX, y: e.clientY }));
-        }}
-        nodesDraggable={!readOnly}
-        nodesConnectable={!readOnly}
-        elementsSelectable
-        deleteKeyCode={readOnly ? null : ["Backspace", "Delete"]}
-        selectionOnDrag
-        panOnDrag={[1, 2]}
-        panActivationKeyCode="Space"
-        multiSelectionKeyCode="Shift"
-        snapToGrid
-        snapGrid={[20, 20]}
-        fitView
-        fitViewOptions={{ padding: 0.25 }}
-        minZoom={0.2}
-        maxZoom={2}
-        proOptions={{ hideAttribution: false }}
       >
-        <Background color="#cad7cd" gap={24} size={1} />
-        <Controls showInteractive={!readOnly} />
-        <MiniMap pannable zoomable nodeColor="#d9e6d0" maskColor="#f2f5f1b0" />
-      </ReactFlow>
-      {project.nodes.length === 0 && (
-        <div className="canvas-empty">
-          <span>YOUR CANVAS. YOUR POSSIBILITIES.</span>
-          <h2>
-            Every good system
-            <br />
-            starts with a connection.
-          </h2>
-          <p>
-            Drag a component from the library, or click + to add it.
-            <br />
-            Start with solar, an inverter, and the loads you want to power.
-          </p>
+        <div className="canvas-customize">
+          <div className="canvas-view-modes" aria-label="Component rendering">
+            <button
+              aria-pressed={effectiveMode === "3d"}
+              disabled={webglUnavailable}
+              onClick={() => customize({ renderMode: "3d" })}
+            >
+              3D components
+            </button>
+            <button
+              aria-pressed={effectiveMode === "2d"}
+              onClick={() => customize({ renderMode: "2d" })}
+            >
+              2D artwork
+            </button>
+          </div>
+          {webglUnavailable && (
+            <span className="canvas-renderer-note" role="status">
+              WebGL unavailable · 2D artwork active
+            </span>
+          )}
+          <details>
+            <summary>Canvas settings</summary>
+            <div className="canvas-settings-fields">
+              <label>
+                Model angle
+                <input
+                  aria-label="Model angle"
+                  type="range"
+                  min="-40"
+                  max="40"
+                  step="2"
+                  value={angle}
+                  disabled={renderMode !== "3d"}
+                  onChange={(e) => customize({ angle: Number(e.target.value) })}
+                />
+              </label>
+              <label>
+                Snap grid
+                <select
+                  aria-label="Snap grid"
+                  value={gridSize}
+                  onChange={(e) =>
+                    customize({
+                      gridSize: Number(e.target.value) as 8 | 20 | 40,
+                    })
+                  }
+                >
+                  <option value="8">8 px</option>
+                  <option value="20">20 px</option>
+                  <option value="40">40 px</option>
+                </select>
+              </label>
+              <label>
+                Canvas color
+                <input
+                  type="color"
+                  aria-label="Canvas color"
+                  value={background}
+                  onChange={(e) => customize({ background: e.target.value })}
+                />
+              </label>
+            </div>
+          </details>
         </div>
-      )}
-      <div className="cable-legend" aria-label="Cable colors">
-        <span>
-          <i className="legend-dc" />
-          DC + / −
-        </span>
-        <span>
-          <i className="legend-ac" />
-          AC pair
-        </span>
-        <span className="cable-legend-note">
-          {running ? "⚡ Simulation running" : "Run simulation to animate"}
-        </span>
-      </div>
-      <div className="canvas-caption">
-        CONCEPTUAL ENERGY MODEL <span>15-MIN RESOLUTION</span>
-      </div>
+        {project.nodes.length === 0 && (
+          <div className="canvas-empty">
+            <span>YOUR CANVAS. YOUR POSSIBILITIES.</span>
+            <h2>
+              Every good system
+              <br />
+              starts with a connection.
+            </h2>
+            <p>Drag a component from the library, or click + to add it.</p>
+          </div>
+        )}
+        <div className="canvas-engine-caption">
+          AETERNOVA CANVAS{" "}
+          <span>Scroll to zoom · Space + drag to pan · F to fit</span>
+        </div>
+      </CanvasSurface>
     </div>
-  );
-}
-export function CanvasAdapter({ readOnly = false }: { readOnly?: boolean }) {
-  return (
-    <ReactFlowProvider>
-      <Canvas readOnly={readOnly} />
-    </ReactFlowProvider>
   );
 }

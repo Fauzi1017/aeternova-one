@@ -1,0 +1,91 @@
+.aeternova-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  outline: none;
+}
+.aeternova-canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px #237f6970;
+}
+.aeternova-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  width: 0;
+  height: 0;
+}
+.canvas-node {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.canvas-node:active {
+  cursor: grabbing;
+}
+.aeternova-wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 4;
+}
+.canvas-edge {
+  pointer-events: none;
+}
+.canvas-edge .cable-hit {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.canvas-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  border: 1px solid #d6dfdb;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 3px 12px #122b3410;
+  overflow: hidden;
+  z-index: 8;
+}
+.canvas-controls button {
+  border: 0;
+  background: transparent;
+  min-width: 32px;
+  height: 32px;
+  font: 12px system-ui;
+  cursor: pointer;
+  color: #274b52;
+}
+.canvas-controls button:hover {
+  background: #edf3ed;
+}
+.canvas-controls span {
+  font: 10px system-ui;
+  padding: 0 10px;
+  color: #52685b;
+}
+.canvas-connect-hint {
+  position: absolute;
+  bottom: 60px;
+  left: 16px;
+  padding: 8px 12px;
+  background: white;
+  border: 1px solid #a9c8b8;
+  border-radius: 7px;
+  font: 11px system-ui;
+  z-index: 8;
+}
+.webgl-device {
+  width: 240px;
+  height: 180px;
+  display: block;
+  pointer-events: none;
+}

@@ -167,6 +167,19 @@ export const projectSchema = z
       updatedAt: z.string().datetime().optional(),
     }),
     settings: z.object({
+      canvas: z
+        .object({
+          renderMode: z.enum(["2d", "3d"]).default("3d"),
+          angle: number(-40, 40).default(18),
+          gridSize: z
+            .union([z.literal(8), z.literal(20), z.literal(40)])
+            .default(20),
+          background: z
+            .string()
+            .regex(/^#[0-9a-fA-F]{6}$/)
+            .default("#f5f7f3"),
+        })
+        .optional(),
       timezone: z.literal("Asia/Jakarta").default("Asia/Jakarta"),
       simulationDate: date,
       timeStepMinutes: z.literal(15),
@@ -186,6 +199,27 @@ export const projectSchema = z
           target: z.string(),
           sourceHandle: z.string().optional(),
           targetHandle: z.string().optional(),
+          cable: z
+            .object({
+              color: z
+                .string()
+                .regex(/^#[0-9a-fA-F]{6}$/)
+                .optional(),
+              sizeMm2: z
+                .enum(["1.5", "2.5", "4", "6", "10", "16", "25"])
+                .default("2.5"),
+              ratedCurrentA: number(0.1, 10000).default(20),
+              points: z
+                .array(
+                  z.object({
+                    x: number(-100000, 100000),
+                    y: number(-100000, 100000),
+                  }),
+                )
+                .max(50)
+                .default([]),
+            })
+            .optional(),
         }),
       )
       .max(300),

@@ -1,10 +1,16 @@
-import { Handle, Position } from "@xyflow/react";
-import { portsFor } from "@aeternova/component-catalog";
+import { useCanvas, assetPorts } from "@aeternova/canvas";
+const Position = { Top: "top", Bottom: "bottom" } as const;
+import { portsFor, getDefinition } from "@aeternova/component-catalog";
 import type { ProjectNode, ProjectEdge } from "@aeternova/schema";
 import { ART_WIDTH, ART_HEIGHT } from "./device-art";
 
 /** Coordinates in SVG units; percentage positioning keeps artwork and handles aligned. */
-export function terminalLayout(node: ProjectNode) {
+export function terminalLayout(
+  node: ProjectNode,
+  renderMode: "2d" | "3d" = "2d",
+  angle = 18,
+) {
+  if (renderMode === "3d") return assetPorts(node, angle);
   const ports = portsFor(node);
   const topMounted = [
     "solar_panel",
@@ -13,25 +19,106 @@ export function terminalLayout(node: ProjectNode) {
     "battery_bank",
   ].includes(node.type);
   const y = topMounted ? 25 : node.type === "grid" ? 118 : 148;
-  const spacing = ports.length > 2 ? 39 : 50;
+  const spacing = Math.min(8, 70 / Math.max(1, ports.length - 1));
+  // Coordinates share the artwork viewBox: cable ends land on the device sockets.
+  const anchors: Record<string, [number, number][]> = {
+    battery: [
+      [110, 13],
+      [130, 13],
+      [140, 27],
+    ],
+    battery_bank: [
+      [110, 13],
+      [130, 13],
+      [140, 27],
+    ],
+    hybrid_inverter: [
+      [87, 164],
+      [97, 164],
+      [74, 153],
+      [110, 164],
+      [122, 164],
+      [77, 160],
+      [136, 164],
+      [142, 164],
+      [148, 164],
+      [153, 164],
+      [159, 164],
+      [166, 153],
+    ],
+    grid_inverter: [
+      [87, 164],
+      [97, 164],
+      [74, 153],
+      [136, 164],
+      [142, 164],
+      [148, 164],
+      [153, 164],
+      [159, 164],
+      [166, 153],
+    ],
+    breaker: [
+      [114, 28],
+      [120, 28],
+      [126, 28],
+      [114, 154],
+      [120, 154],
+      [126, 154],
+    ],
+    fuse: [
+      [114, 28],
+      [120, 28],
+      [126, 28],
+      [114, 154],
+      [120, 154],
+      [126, 154],
+    ],
+  };
+  const anchorFor = (port: (typeof ports)[number]) => {
+    const group = getDefinition(node.type).ports.findIndex(
+      (p) => p.id === port.id.split(":")[0],
+    );
+    const conductor =
+      port.conductor === "negative" ? 1 : port.conductor === "ground" ? 2 : 0;
+    return anchors[node.type]?.[group * 3 + conductor];
+  };
   return ports.map((port, index) => ({
     ...port,
-    x: ART_WIDTH / 2 + (index - (ports.length - 1) / 2) * spacing,
-    y,
-    position: topMounted ? Position.Top : Position.Bottom,
-    label: port.domain === "ac" ? "L / N" : "+ / −",
+    x:
+      anchorFor(port)?.[0] ??
+      ART_WIDTH / 2 + (index - (ports.length - 1) / 2) * spacing,
+    y: anchorFor(port)?.[1] ?? y,
+    position:
+      (anchorFor(port)?.[1] ?? y) < ART_HEIGHT / 2
+        ? Position.Top
+        : Position.Bottom,
+    label:
+      port.conductor === "ground"
+        ? "PE"
+        : port.conductor === "negative"
+          ? port.domain === "ac"
+            ? "N"
+            : "−"
+          : port.domain === "ac"
+            ? "L"
+            : "+",
   }));
 }
 export function Terminals({
   node,
   edges,
   readOnly,
+  renderMode,
+  angle,
 }: {
   node: ProjectNode;
   edges: ProjectEdge[];
   readOnly: boolean;
+  renderMode: "2d" | "3d";
+  angle: number;
 }) {
-  return terminalLayout(node).map((port) => {
+  const canvas = useCanvas();
+  return terminalLayout(node, renderMode, angle).map((port) => {
     const connected = edges.some(
       (e) =>
         (e.source === node.id && e.sourceHandle === port.id) ||
@@ -46,41 +133,64 @@ export function Terminals({
           top: `${(port.y / ART_HEIGHT) * 100}%`,
         }}
       >
-        <span className={`terminal-pair domain-${port.domain}`}>
-          {port.label}
+        <span className={`socket-label socket-label-${port.position}`}>
+          {port.id.split(":")[0]} · {port.label}
         </span>
-        {(["target", "source"] as const)
-          .filter((type) =>
-            type === "target"
-              ? port.direction !== "output"
-              : port.direction !== "input",
-          )
-          .map((type) => (
-            <Handle
-              key={type}
-              id={port.id}
-              type={type}
-              position={port.position}
-              isConnectable={!readOnly}
-              className={`physical-handle ${connected ? "is-connected" : ""}`}
-              style={{
-                position: "absolute",
-                left:
-                  port.direction === "bidirectional"
-                    ? type === "target"
-                      ? "25%"
-                      : "75%"
-                    : "50%",
-                top: "50%",
-                right: "auto",
-                bottom: "auto",
-                transform: "translate(-50%, -50%)",
-              }}
-              title={`${port.id}: ${port.label} · paired ${port.domain.toUpperCase()} cable · ${type === "target" ? "input" : "output"}`}
-              role="img"
-              aria-label={`${String(node.data.name)} ${port.id} ${port.label} ${type}`}
-            />
-          ))}
+        <button
+          type="button"
+          className={`canvas-port physical-handle ${connected ? "is-connected" : ""}`}
+          data-port={port.id}
+          disabled={readOnly || connected}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            event.preventDefault();
+            const endpoint = {
+              nodeId: node.id,
+              handle: port.id,
+              position: {
+                x: node.position.x + port.x,
+                y: node.position.y + port.y,
+              },
+            };
+            if (canvas.activePort) canvas.finishPort(endpoint);
+            else canvas.beginPort(endpoint);
+          }}
+          onPointerUp={(event) => {
+            event.stopPropagation();
+            canvas.finishPort({
+              nodeId: node.id,
+              handle: port.id,
+              position: {
+                x: node.position.x + port.x,
+                y: node.position.y + port.y,
+              },
+            });
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            event.stopPropagation();
+            const endpoint = {
+              nodeId: node.id,
+              handle: port.id,
+              position: {
+                x: node.position.x + port.x,
+                y: node.position.y + port.y,
+              },
+            };
+            if (canvas.activePort) canvas.finishPort(endpoint);
+            else canvas.beginPort(endpoint);
+          }}
+          title={`${port.id}: ${port.label} · ${port.domain.toUpperCase()} · ${connected ? "occupied" : "connect cable"}`}
+          aria-label={`${String(node.data.name)} ${port.id} ${port.label} terminal`}
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+            padding: 0,
+          }}
+        />
       </div>
     );
   });

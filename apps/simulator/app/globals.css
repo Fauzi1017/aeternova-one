@@ -921,17 +921,17 @@ th {
 .port-label > span {
   display: none;
 }
-.react-flow__handle {
+.canvas-port {
   pointer-events: auto;
   width: 9px !important;
   height: 9px !important;
   border: 2px solid white !important;
   background: #7c9470 !important;
 }
-.category-generation .react-flow__handle {
+.category-generation .canvas-port {
   background: var(--solar) !important;
 }
-.category-storage .react-flow__handle {
+.category-storage .canvas-port {
   background: var(--battery) !important;
 }
 .react-flow__controls {
@@ -2610,7 +2610,7 @@ th {
 .terminal-pair.domain-battery {
   color: #b5523c;
 }
-.device-terminal .react-flow__handle.physical-handle {
+.device-terminal .canvas-port.physical-handle {
   width: 12px !important;
   height: 12px !important;
   min-width: 0;
@@ -2721,10 +2721,10 @@ th {
   box-shadow: 0 1px 2px #253a3826;
 }
 .legend-dc {
-  background: linear-gradient(#e65346 0 43%, #fff 43% 57%, #303743 57%);
+  background: #e44940;
 }
 .legend-ac {
-  background: linear-gradient(#e8b923 0 43%, #fff 43% 57%, #287cde 57%);
+  background: #252830;
 }
 .cable-legend-note {
   color: #74847c;
@@ -2744,3 +2744,180 @@ th {
     display: none !important;
   }
 }
+
+/* Single-conductor sockets sit directly on the component artwork. */
+.device-terminal {
+  width: 12px;
+  height: 12px;
+}
+.device-terminal .canvas-port.physical-handle {
+  width: 6px !important;
+  height: 6px !important;
+  background: #394249 !important;
+  border: 1px solid #c4cbce !important;
+  opacity: 0.7;
+}
+.device-terminal:hover .canvas-port.physical-handle {
+  opacity: 1;
+  box-shadow: 0 0 0 4px #64778033;
+}
+.connection-row {
+  flex-wrap: wrap;
+}
+.connection-row > span {
+  flex-basis: 100%;
+}
+.connection-row label {
+  flex: 1;
+  min-width: 80px;
+}
+.connection-row input,
+.connection-row select {
+  width: 100%;
+}
+.cable-legend {
+  flex-wrap: wrap;
+  max-width: calc(100% - 180px);
+}
+
+.connection-row input[type="color"] {
+  height: 32px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+/* Recessed terminal screws and on-demand terminal identification. */
+.device-terminal .canvas-port.physical-handle {
+  background: linear-gradient(
+    135deg,
+    #d5dadd 0 40%,
+    #47545c 41% 53%,
+    #c4cbd0 54%
+  ) !important;
+  border: 1px solid #56646d !important;
+  border-radius: 50%;
+  opacity: 1;
+  box-shadow: 0 0 0 1px #ffffff80;
+}
+.socket-label {
+  display: none;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 14px;
+  white-space: nowrap;
+  padding: 3px 5px;
+  border: 1px solid #cbd4d5;
+  background: #fffef6;
+  color: #33454d;
+  border-radius: 3px;
+  font: 8px/1.2 monospace;
+  pointer-events: none;
+  z-index: 10;
+}
+.socket-label-top {
+  top: auto;
+  bottom: 14px;
+}
+.device-terminal:hover .socket-label {
+  display: block;
+}
+.cable-segment-grip:hover {
+  fill: #eef7f2;
+  stroke-width: 2.5;
+}
+.canvas-customize {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 8;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 10px;
+  color: #39564e;
+}
+.canvas-view-modes {
+  display: flex;
+  padding: 3px;
+  border: 1px solid #d5dfd9;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 10px #203e3510;
+}
+.canvas-view-modes button {
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  padding: 7px 10px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.canvas-view-modes button[aria-pressed="true"] {
+  background: #e3eee6;
+  color: #1d654f;
+  font-weight: 600;
+}
+.canvas-customize details {
+  background: #fff;
+  border: 1px solid #d5dfd9;
+  border-radius: 8px;
+  min-width: 120px;
+  padding: 10px;
+}
+.canvas-customize summary {
+  cursor: pointer;
+}
+.canvas-settings-fields {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  min-width: 150px;
+}
+.canvas-settings-fields label {
+  display: grid;
+  gap: 5px;
+}
+.canvas-settings-fields input,
+.canvas-settings-fields select {
+  max-width: 160px;
+  width: 100%;
+}
+.canvas-engine-caption {
+  position: absolute;
+  bottom: 25px;
+  right: 20px;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #5e7a6c;
+  pointer-events: none;
+}
+.canvas-engine-caption span {
+  margin-left: 12px;
+  font-size: 9px;
+  letter-spacing: 0;
+  color: #52685b;
+}
+.device-terminal .canvas-port {
+  cursor: crosshair;
+  touch-action: none;
+}
+.device-terminal .canvas-port:disabled {
+  cursor: default;
+}
+@media (max-width: 700px) {
+  .canvas-engine-caption {
+    display: none;
+  }
+  .canvas-customize {
+    top: 8px;
+    left: 8px;
+    gap: 4px;
+  }
+  .canvas-customize details {
+    min-width: 90px;
+  }
+}
+
+.canvas-renderer-note { padding: 10px; background: #fff8df; border: 1px solid #e0d1a0; border-radius: 6px; color: #635226; }

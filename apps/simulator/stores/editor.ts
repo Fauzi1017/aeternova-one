@@ -10,6 +10,7 @@ import {
 import {
   connectionError,
   normalizeEdge,
+  portOccupied,
   type Definition,
 } from "@aeternova/component-catalog";
 type State = {
@@ -141,16 +142,15 @@ export const useEditor = create<State>((set, get) => ({
       set({ notice: error });
       return;
     }
+    const existing = p.edges.map((x) => normalizeEdge(p.nodes, x));
     if (
-      p.edges.some(
-        (x) =>
-          x.source === e.source &&
-          x.target === e.target &&
-          x.sourceHandle === e.sourceHandle &&
-          x.targetHandle === e.targetHandle,
-      )
+      portOccupied(existing, e.source, e.sourceHandle) ||
+      portOccupied(existing, e.target, e.targetHandle)
     ) {
-      set({ notice: "These ports are already connected." });
+      set({
+        notice:
+          "Each terminal accepts one cable. Use a bus for additional connections.",
+      });
       return;
     }
     get().setProject({ ...p, edges: [...p.edges, e] });

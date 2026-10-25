@@ -1,23 +1,29 @@
 "use client";
 import { memo } from "react";
-import type { Node, NodeProps } from "@xyflow/react";
+import { WebGLAsset } from "@aeternova/canvas";
 import { summary } from "@aeternova/component-catalog";
 import type { ProjectNode, ProjectEdge } from "@aeternova/schema";
 import type { DevicePower, InverterPower } from "@aeternova/simulation-engine";
 import { useEditor } from "../../stores/editor";
 import { DeviceArt, deviceKind } from "./device-art";
 import { Terminals } from "./terminals";
-export type EnergyFlowNode = Node<{
+export type EnergyNodeData = {
   component: ProjectNode;
   edges: ProjectEdge[];
   readOnly: boolean;
   power?: DevicePower;
   inverter?: InverterPower;
-}>;
+  renderMode: "2d" | "3d";
+  angle: number;
+  onWebGLUnavailable: () => void;
+};
 export const EnergyNode = memo(function EnergyNode({
   data,
   selected,
-}: NodeProps<EnergyFlowNode>) {
+}: {
+  data: EnergyNodeData;
+  selected?: boolean;
+}) {
   const n = data.component;
   const kind = deviceKind(n);
   const power = data.power;
@@ -30,9 +36,7 @@ export const EnergyNode = memo(function EnergyNode({
   const on = n.data[switchKey] !== false;
   const togglePower = () => {
     if (data.readOnly || !toggleable) return;
-    useEditor
-      .getState()
-      .updateNode(n.id, { ...n.data, [switchKey]: !on });
+    useEditor.getState().updateNode(n.id, { ...n.data, [switchKey]: !on });
   };
   return (
     <div
@@ -52,7 +56,7 @@ export const EnergyNode = memo(function EnergyNode({
         onClick={(event) => {
           if (
             (event.target as HTMLElement).closest(
-              ".device-terminal, .react-flow__handle",
+              ".device-terminal, .canvas-port",
             )
           )
             return;
@@ -64,11 +68,31 @@ export const EnergyNode = memo(function EnergyNode({
           togglePower();
         }}
       >
-        <DeviceArt
+        {data.renderMode === "3d" ? (
+          <WebGLAsset
+            onUnavailable={data.onWebGLUnavailable}
+            node={n}
+            powered={
+              powered || (!!data.inverter && data.inverter.suppliedW > 0)
+            }
+            angle={data.angle}
+            fallback={<DeviceArt node={n} powered={powered} />}
+          />
+        ) : (
+          <DeviceArt
+            node={n}
+            powered={
+              powered || (!!data.inverter && data.inverter.suppliedW > 0)
+            }
+          />
+        )}
+        <Terminals
           node={n}
-          powered={powered || (!!data.inverter && data.inverter.suppliedW > 0)}
+          edges={data.edges}
+          readOnly={data.readOnly}
+          renderMode={data.renderMode}
+          angle={data.angle}
         />
-        <Terminals node={n} edges={data.edges} readOnly={data.readOnly} />
       </div>
       <div className="physical-node-caption">
         <strong>{String(n.data.name)}</strong>

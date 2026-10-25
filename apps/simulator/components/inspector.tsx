@@ -393,13 +393,147 @@ export function Inspector({ readOnly }: { readOnly: boolean }) {
       )}
       <details className="advanced">
         <summary>All connections ({project.edges.length})</summary>
-        {project.edges.map((e) => (
+        {project.edges.map((e, index) => (
           <div className="connection-row" key={e.id}>
             <span>
-              {String(project.nodes.find((n) => n.id === e.source)?.data.name)}{" "}
-              →{" "}
+              <strong>W{String(index + 1).padStart(2, "0")}</strong>
+              {" · "}
+              {String(
+                project.nodes.find((n) => n.id === e.source)?.data.name,
+              )}{" "}
+              ({e.sourceHandle}) →{" "}
               {String(project.nodes.find((n) => n.id === e.target)?.data.name)}
             </span>
+            <label>
+              Cable color
+              <input
+                type="color"
+                aria-label="Cable color"
+                disabled={readOnly}
+                value={
+                  e.cable?.color ??
+                  (e.sourceHandle?.endsWith(":ground")
+                    ? "#e5b820"
+                    : e.sourceHandle?.endsWith(":negative")
+                      ? "#252830"
+                      : "#e44940")
+                }
+                onChange={(event) => {
+                  const state = useEditor.getState();
+                  state.setProject({
+                    ...state.project,
+                    edges: state.project.edges.map((edge) =>
+                      edge.id === e.id
+                        ? {
+                            ...edge,
+                            cable: {
+                              sizeMm2: "2.5",
+                              ratedCurrentA: 20,
+                              points: [],
+                              ...edge.cable,
+                              color: event.target.value,
+                            },
+                          }
+                        : edge,
+                    ),
+                  });
+                }}
+              />
+            </label>
+            <label>
+              Cable size
+              <select
+                aria-label="Cable cross-section"
+                disabled={readOnly}
+                value={e.cable?.sizeMm2 ?? "2.5"}
+                onChange={(event) => {
+                  const state = useEditor.getState();
+                  state.setProject({
+                    ...state.project,
+                    edges: state.project.edges.map((edge) =>
+                      edge.id === e.id
+                        ? {
+                            ...edge,
+                            cable: {
+                              ratedCurrentA: 20,
+                              points: [],
+                              ...edge.cable,
+                              sizeMm2: event.target.value as NonNullable<
+                                typeof e.cable
+                              >["sizeMm2"],
+                            },
+                          }
+                        : edge,
+                    ),
+                  });
+                }}
+              >
+                {["1.5", "2.5", "4", "6", "10", "16", "25"].map((size) => (
+                  <option key={size} value={size}>
+                    {size} mm²
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Rated capacity (A)
+              <input
+                aria-label="Cable rated current"
+                type="number"
+                min="0.1"
+                max="10000"
+                step="any"
+                disabled={readOnly}
+                value={e.cable?.ratedCurrentA ?? 20}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  if (value < 0.1 || value > 10000 || !Number.isFinite(value))
+                    return;
+                  const state = useEditor.getState();
+                  state.setProject({
+                    ...state.project,
+                    edges: state.project.edges.map((edge) =>
+                      edge.id === e.id
+                        ? {
+                            ...edge,
+                            cable: {
+                              sizeMm2: "2.5",
+                              points: [],
+                              ...edge.cable,
+                              ratedCurrentA: value,
+                            },
+                          }
+                        : edge,
+                    ),
+                  });
+                }}
+              />
+            </label>
+            {!readOnly && (
+              <button
+                className="button"
+                onClick={() => {
+                  useEditor.getState().setProject({
+                    ...project,
+                    edges: project.edges.map((edge) =>
+                      edge.id === e.id
+                        ? {
+                            ...edge,
+                            cable: {
+                              sizeMm2: "2.5",
+                              ratedCurrentA: 20,
+                              ...edge.cable,
+                              points: [],
+                            },
+                          }
+                        : edge,
+                    ),
+                  });
+                }}
+              >
+                Reset route
+              </button>
+            )}
             {!readOnly && (
               <button
                 className="icon-button"

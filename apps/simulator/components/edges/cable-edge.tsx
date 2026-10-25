@@ -1,20 +1,35 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useRef } from "react";
+import { useCanvas } from "@aeternova/canvas";
+import type { ProjectEdge } from "@aeternova/schema";
 import {
-  BaseEdge,
-  getBezierPath,
-  type Edge,
-  type EdgeProps,
-} from "@xyflow/react";
+  cableRoute,
+  roundedCablePath,
+  type CablePoint,
+} from "../../lib/cable-routing";
+import { useEditor } from "../../stores/editor";
 
 export type CableEdgeData = {
   domain: "ac" | "dc" | "pv" | "battery";
+  conductor: "positive" | "negative" | "ground";
+  cable?: ProjectEdge["cable"];
+  readOnly: boolean;
   running: boolean;
+  wireLabel: string;
 };
-export type PhysicalCableEdge = Edge<CableEdgeData, "cable">;
+export type PhysicalCableProps = {
+  id: string;
+  sourceX: number;
+  sourceY: number;
+  targetX: number;
+  targetY: number;
+  sourcePosition: "top" | "bottom";
+  targetPosition: "top" | "bottom";
+  selected?: boolean;
+  data: CableEdgeData;
+};
 
-/** One logical connection remains a paired cable, preserving saved projects. */
 export const CableEdge = memo(function CableEdge({
   id,
   sourceX,
@@ -25,108 +40,223 @@ export const CableEdge = memo(function CableEdge({
   targetPosition,
   selected,
   data,
-}: EdgeProps<PhysicalCableEdge>) {
-  const [path] = getBezierPath({
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
-    sourcePosition,
-    targetPosition,
-    curvature: 0.35,
-  });
-  const ac = data?.domain === "ac";
-  const colors = ac ? ["#e8b923", "#287cde"] : ["#e65346", "#303743"];
+}: PhysicalCableProps) {
+  const { screenToFlowPosition } = useCanvas();
+  const points = data?.cable?.points ?? [];
+  const drag = useRef<{
+    route: CablePoint[];
+    index: number;
+    horizontal: boolean;
+  } | null>(null);
+  const route = cableRoute(
+    { x: sourceX, y: sourceY },
+    { x: targetX, y: targetY },
+    sourcePosition === "top",
+    targetPosition === "top",
+    points,
+  );
+  const path = roundedCablePath(route);
+  const color =
+    data?.cable?.color ??
+    (data?.conductor === "ground"
+      ? "#e5b820"
+      : data?.conductor === "negative"
+        ? "#252830"
+        : "#e44940");
+  const width = 2 + Math.sqrt(Number(data?.cable?.sizeMm2 ?? 2.5));
+  const save = (next: typeof points, record = true) => {
+    if (data?.readOnly || next.length > 50) return;
+    const state = useEditor.getState();
+    state.setProject(
+      {
+        ...state.project,
+        edges: state.project.edges.map((e) =>
+          e.id === id
+            ? {
+                ...e,
+                cable: {
+                  sizeMm2: "2.5",
+                  ratedCurrentA: 20,
+                  ...e.cable,
+                  points: next,
+                },
+              }
+            : e,
+        ),
+      },
+      record,
+    );
+  };
   return (
     <g className={`physical-cable ${selected ? "is-selected" : ""}`}>
       <title>
-        {ac ? "AC · yellow / blue" : "DC · red / black"} — paired cable
-        {data?.running ? " · simulation playback" : ""}
+        {data?.conductor} · {data?.cable?.sizeMm2 ?? "2.5"} mm² ·{" "}
+        {data?.cable?.ratedCurrentA ?? 20} A — double-click to add a routing
+        point; drag square grips to move cable sections
       </title>
-      <BaseEdge
-        id={id}
-        path={path}
-        interactionWidth={24}
-        style={{ stroke: "transparent", strokeWidth: 16 }}
-      />
       <g
-        className="cable-art"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        pointerEvents="none"
+        onDoubleClick={(event) => {
+          if (data?.readOnly || points.length >= 50) return;
+          event.stopPropagation();
+          const point = screenToFlowPosition({
+            x: event.clientX,
+            y: event.clientY,
+          });
+          const anchors = route;
+          let best = 0,
+            distance = Infinity;
+          for (let i = 0; i < anchors.length - 1; i++) {
+            const a = anchors[i],
+              b = anchors[i + 1],
+              dx = b.x - a.x,
+              dy = b.y - a.y;
+            const t = Math.max(
+              0,
+              Math.min(
+                1,
+                ((point.x - a.x) * dx + (point.y - a.y) * dy) /
+                  (dx * dx + dy * dy || 1),
+              ),
+            );
+            const d = Math.hypot(
+              point.x - a.x - t * dx,
+              point.y - a.y - t * dy,
+            );
+            if (d < distance) {
+              distance = d;
+              best = i;
+            }
+          }
+          save([
+            ...route.slice(1, best + 1),
+            point,
+            ...route.slice(best + 1, -1),
+          ]);
+        }}
       >
         {selected && (
-          <path d={path} stroke="#3d997a" strokeWidth={18} opacity={0.25} />
+          <path
+            d={path}
+            fill="none"
+            stroke="#329d7a"
+            strokeWidth={width + 9}
+            opacity={0.22}
+          />
         )}
         <path
-          className="cable-shadow"
+          id={id}
+          className="cable-path"
           d={path}
-          stroke="#22313a"
-          strokeWidth={11}
-          opacity={0.14}
-          transform="translate(0 3)"
+          fill="none"
+          stroke={color}
+          strokeWidth={width}
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        {colors.map((color, i) => (
-          <g key={color} transform={`translate(${i ? 2.6 : -2.6} 0)`}>
-            <path
-              d={path}
-              stroke={
-                i && !ac
-                  ? "#151c25"
-                  : ac && !i
-                    ? "#947015"
-                    : ac
-                      ? "#164d94"
-                      : "#983128"
-              }
-              strokeWidth={5.6}
-            />
-            <path
-              className="cable-insulation"
-              d={path}
-              stroke={color}
-              strokeWidth={4}
-            />
-            <path
-              d={path}
-              stroke="#fff"
-              strokeWidth={0.8}
-              opacity={i && !ac ? 0.2 : 0.4}
-              transform="translate(-.65 -.6)"
-            />
-          </g>
-        ))}
-        {[
-          { x: sourceX, y: sourceY },
-          { x: targetX, y: targetY },
-        ].map((point, i) => (
-          <g key={i} transform={`translate(${point.x} ${point.y})`}>
-            <circle r="5" fill="#53616b" stroke="#dae2e5" strokeWidth="1.3" />
-            <circle r="2" fill="#c8a66b" stroke="none" />
-          </g>
-        ))}
+        <path
+          className="cable-hit"
+          d={path}
+          fill="none"
+          stroke="transparent"
+          strokeWidth={20}
+        />
       </g>
-      {data?.running && (
-        <g className="cable-flow" pointerEvents="none" aria-hidden="true">
-          {[0, 1, 2].map((index) => (
-            <g key={index} className="cable-lightning">
-              <animateMotion
-                dur="2.8s"
-                begin={`${(-index * 2.8) / 3}s`}
-                repeatCount="indefinite"
-                path={path}
-              />
-              <path
-                d="M2-9 -6 1h5l-2 8L7-2H1Z"
-                fill="#fff3a4"
-                stroke="#80531b"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-              />
-            </g>
-          ))}
+      {selected &&
+        !data?.readOnly &&
+        route.slice(1, -2).map((a, index) => {
+          const routeIndex = index + 1,
+            b = route[routeIndex + 1];
+          const horizontal = a.y === b.y;
+          if (Math.hypot(b.x - a.x, b.y - a.y) < 12) return null;
+          return (
+            <rect
+              key={routeIndex}
+              className="cable-segment-grip nodrag nopan"
+              x={(a.x + b.x) / 2 - 5}
+              y={(a.y + b.y) / 2 - 5}
+              width={10}
+              height={10}
+              rx={2}
+              fill="white"
+              stroke={color}
+              strokeWidth={1.5}
+              style={{
+                cursor: horizontal ? "ns-resize" : "ew-resize",
+                pointerEvents: "all",
+              }}
+              onPointerDown={(event) => {
+                event.stopPropagation();
+                event.currentTarget.setPointerCapture(event.pointerId);
+                drag.current = { route, index: routeIndex, horizontal };
+                useEditor.getState().checkpoint();
+              }}
+              onPointerMove={(event) => {
+                if (
+                  !event.currentTarget.hasPointerCapture(event.pointerId) ||
+                  !drag.current
+                )
+                  return;
+                const point = screenToFlowPosition({
+                  x: event.clientX,
+                  y: event.clientY,
+                });
+                const {
+                  route: original,
+                  index: i,
+                  horizontal: h,
+                } = drag.current;
+                const next = original.map((p) => ({ ...p }));
+                const axis = h ? "y" : "x";
+                next[i][axis] = next[i + 1][axis] =
+                  Math.round(point[axis] / 8) * 8;
+                save(next.slice(1, -1), false);
+              }}
+              onPointerUp={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+                drag.current = null;
+              }}
+              onPointerCancel={() => {
+                drag.current = null;
+              }}
+            />
+          );
+        })}
+      {[
+        { x: sourceX, y: sourceY, top: sourcePosition === "top" },
+        { x: targetX, y: targetY, top: targetPosition === "top" },
+      ].map((point, index) => (
+        <g
+          key={index}
+          className="cable-wire-marker"
+          transform={`translate(${point.x}, ${point.y + (point.top ? -12 : 12)})`}
+          pointerEvents="none"
+        >
+          <rect
+            x={-9}
+            y={-4}
+            width={18}
+            height={8}
+            rx={1.5}
+            fill="#e9c668"
+            stroke="#b59647"
+            strokeWidth={0.6}
+          />
+          <text
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={5}
+            fontFamily="monospace"
+            fill="#463d27"
+          >
+            {data?.wireLabel}
+          </text>
         </g>
+      ))}
+      {data?.running && data.conductor !== "ground" && (
+        <circle r={3} fill="#fff3a4" pointerEvents="none">
+          <animateMotion dur="2.8s" repeatCount="indefinite" path={path} />
+        </circle>
       )}
     </g>
   );

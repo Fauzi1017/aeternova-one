@@ -49,7 +49,7 @@ test("guest builds, configures, connects, simulates, restores and exports a desi
   await connect("Lithium battery · dc", "Hybrid inverter · battery");
   await connect("PLN grid · ac", "Hybrid inverter · grid");
   await connect("Hybrid inverter · ac_out", "Lamp · ac");
-  await expect(page.locator(".react-flow__edge")).toHaveCount(4);
+  await expect(page.locator(".canvas-edge")).toHaveCount(4);
   await page
     .getByRole("button", { name: "Run simulation", exact: true })
     .click();
@@ -69,8 +69,8 @@ test("guest builds, configures, connects, simulates, restores and exports a desi
   ).toBeVisible();
   await page.waitForTimeout(800);
   await page.reload();
-  await expect(page.locator(".react-flow__node")).toHaveCount(5);
-  await expect(page.locator(".react-flow__edge")).toHaveCount(4);
+  await expect(page.locator(".canvas-node")).toHaveCount(5);
+  await expect(page.locator(".canvas-edge")).toHaveCount(4);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "Save your solar design" }),
@@ -90,10 +90,10 @@ test("example, inspector validation, duplication, undo and redo", async ({
   page,
 }) => {
   await page.goto("/simulator?example=family");
-  await expect(page.locator(".react-flow__node")).toHaveCount(9);
+  await expect(page.locator(".canvas-node")).toHaveCount(9);
   await page.getByRole("button", { name: "Fit canvas" }).click();
   await page
-    .locator(".react-flow__node")
+    .locator(".canvas-node")
     .filter({ hasText: "10 kWh battery" })
     .click();
   await page.getByLabel("Minimum SOC").fill("1.5");
@@ -107,11 +107,11 @@ test("example, inspector validation, duplication, undo and redo", async ({
     page.locator("[role=alert]:not(#__next-route-announcer__)"),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Duplicate component" }).click();
-  await expect(page.locator(".react-flow__node")).toHaveCount(10);
+  await expect(page.locator(".canvas-node")).toHaveCount(10);
   await page.getByRole("button", { name: "Undo", exact: true }).click();
-  await expect(page.locator(".react-flow__node")).toHaveCount(9);
+  await expect(page.locator(".canvas-node")).toHaveCount(9);
   await page.getByRole("button", { name: "Redo", exact: true }).click();
-  await expect(page.locator(".react-flow__node")).toHaveCount(10);
+  await expect(page.locator(".canvas-node")).toHaveCount(10);
   await page.getByRole("button", { name: "Report", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "Project report" }),
@@ -132,13 +132,13 @@ test("auto-design and explicit replacement", async ({ page }) => {
   await page
     .getByRole("button", { name: "Use recommendation example" })
     .click();
-  await expect(page.locator(".react-flow__node")).toHaveCount(9);
+  await expect(page.locator(".canvas-node")).toHaveCount(9);
   await page.getByRole("button", { name: "New", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "Replace this canvas?" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Close dialog" }).click();
-  await expect(page.locator(".react-flow__node")).toHaveCount(9);
+  await expect(page.locator(".canvas-node")).toHaveCount(9);
 });
 test("read-only shared snapshot disables edits and requires authentication to duplicate", async ({
   page,
@@ -149,7 +149,7 @@ test("read-only shared snapshot disables edits and requires authentication to du
   );
   await page.goto(`/share/${token}`);
   await expect(page.getByText("READ ONLY", { exact: true })).toBeVisible();
-  await expect(page.locator(".react-flow__node")).toHaveCount(8);
+  await expect(page.locator(".canvas-node")).toHaveCount(8);
   await expect(
     page.getByRole("button", { name: "Save", exact: true }),
   ).toHaveCount(0);
@@ -217,7 +217,7 @@ for (const route of ["/", "/simulator?example=family", "/docs"])
   test(`simulator accessibility ${route}`, async ({ page }) => {
     await page.goto(route);
     if (route.includes("simulator"))
-      await expect(page.locator(".react-flow__node")).toHaveCount(9);
+      await expect(page.locator(".canvas-node")).toHaveCount(9);
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
       .analyze();
@@ -237,34 +237,31 @@ test("drag and drop, multiselect duplication, safe JSON replacement", async ({
     name: "Add Solar panel",
     exact: true,
   });
-  await panel.dragTo(page.locator(".react-flow__pane"), {
+  await panel.dragTo(page.locator(".aeternova-canvas"), {
     targetPosition: { x: 180, y: 120 },
   });
-  await expect(page.locator(".react-flow__node")).toHaveCount(1);
+  await expect(page.locator(".canvas-node")).toHaveCount(1);
   await page
     .getByRole("button", { name: "Add Hybrid inverter", exact: true })
     .click();
   await page.getByRole("button", { name: "Fit canvas" }).click();
+  await page.locator(".canvas-node").filter({ hasText: "Solar panel" }).click();
   await page
-    .locator(".react-flow__node")
-    .filter({ hasText: "Solar panel" })
-    .click();
-  await page
-    .locator(".react-flow__node")
+    .locator(".canvas-node")
     .filter({ hasText: "Hybrid inverter" })
     .click({ modifiers: ["Shift"] });
-  await expect(page.locator(".react-flow__node.selected")).toHaveCount(2);
+  await expect(page.locator(".canvas-node.selected")).toHaveCount(2);
   await page.keyboard.press("ControlOrMeta+d");
-  await expect(page.locator(".react-flow__node")).toHaveCount(4);
+  await expect(page.locator(".canvas-node")).toHaveCount(4);
   await page.getByRole("button", { name: "Undo", exact: true }).click();
-  await expect(page.locator(".react-flow__node")).toHaveCount(2);
+  await expect(page.locator(".canvas-node")).toHaveCount(2);
   const input = page.locator('input[type="file"]');
   await input.setInputFiles({
     name: "invalid.json",
     mimeType: "application/json",
     buffer: Buffer.from('{"schemaVersion":99}'),
   });
-  await expect(page.locator(".react-flow__node")).toHaveCount(2);
+  await expect(page.locator(".canvas-node")).toHaveCount(2);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await input.setInputFiles({
     name: "seed.json",
@@ -274,11 +271,11 @@ test("drag and drop, multiselect duplication, safe JSON replacement", async ({
   await expect(
     page.getByRole("dialog", { name: "Replace this canvas?" }),
   ).toBeVisible();
-  await expect(page.locator(".react-flow__node")).toHaveCount(2);
+  await expect(page.locator(".canvas-node")).toHaveCount(2);
   await page
     .getByRole("button", { name: "Replace canvas", exact: true })
     .click();
-  await expect(page.locator(".react-flow__node")).toHaveCount(8);
+  await expect(page.locator(".canvas-node")).toHaveCount(8);
   await page.getByRole("button", { name: "Undo", exact: true }).click();
-  await expect(page.locator(".react-flow__node")).toHaveCount(2);
+  await expect(page.locator(".canvas-node")).toHaveCount(2);
 });

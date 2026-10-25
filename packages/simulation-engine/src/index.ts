@@ -157,7 +157,11 @@ export function simulate(raw: unknown): SimulationResult {
       warnings.push({ code, severity, message, fix, nodeId });
     }
   };
+  // Return and protective-earth conductors do not create energy-transfer paths.
   const edges = p.edges
+    .filter(
+      (e) => !e.sourceHandle?.includes(":") && !e.targetHandle?.includes(":"),
+    )
     .map((e) => normalizeEdge(p.nodes, e))
     .filter((e) => {
       const error = connectionError(p.nodes, e);

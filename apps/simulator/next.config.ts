@@ -5,6 +5,7 @@ const config: NextConfig = {
     "@aeternova/component-catalog",
     "@aeternova/simulation-engine",
     "@aeternova/ui",
+    "@aeternova/canvas",
   ],
 };
 export default config;

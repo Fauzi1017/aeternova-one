@@ -1,0 +1,7 @@
+{
+  "name": "@aeternova/canvas", "version": "0.1.0", "private": true, "type": "module",
+  "exports": { ".": "./src/index.ts", "./styles.css": "./src/styles.css", "./routing": "./src/routing.ts", "./assets": "./src/assets.ts" },
+  "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
+  "dependencies": { "@aeternova/schema": "*", "@aeternova/component-catalog": "*", "three": "^0.185.0" },
+  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" }
+}

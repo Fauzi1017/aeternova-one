@@ -10,6 +10,7 @@ export type Port = {
   domain: "ac" | "dc" | "pv" | "battery";
   direction: "input" | "output" | "bidirectional";
   required?: boolean;
+  conductor?: "positive" | "negative" | "ground";
 };
 export type Definition = {
   type: ComponentType;
@@ -270,7 +271,7 @@ export const library = [
 ];
 export const getDefinition = (type: ComponentType) =>
   catalog.find((c) => c.type === type)!;
-export function portsFor(node: ProjectNode): Port[] {
+function logicalPortsFor(node: ProjectNode): Port[] {
   const base = getDefinition(node.type).ports;
   if (node.type === "hybrid_inverter" && node.data.operatingMode === "off_grid")
     return base.filter((p) => p.id !== "grid");
@@ -280,6 +281,35 @@ export function portsFor(node: ProjectNode): Port[] {
   )
     return base.map((p) => ({ ...p, domain: "pv" }));
   return base;
+}
+export function portsFor(node: ProjectNode): Port[] {
+  return logicalPortsFor(node).flatMap((port) => [
+    { ...port, conductor: "positive" as const },
+    {
+      ...port,
+      id: `${port.id}:negative`,
+      conductor: "negative" as const,
+      required: false,
+    },
+    {
+      ...port,
+      id: `${port.id}:ground`,
+      conductor: "ground" as const,
+      direction: "bidirectional" as const,
+      required: false,
+    },
+  ]);
+}
+export function portOccupied(
+  edges: ProjectEdge[],
+  nodeId: string,
+  handle?: string,
+) {
+  return edges.some(
+    (e) =>
+      (e.source === nodeId && e.sourceHandle === handle) ||
+      (e.target === nodeId && e.targetHandle === handle),
+  );
 }
 export function normalizeEdge(
   nodes: ProjectNode[],
@@ -297,9 +327,17 @@ export function normalizeEdge(
   const out =
     outputs.find((p) => p.id === edge.sourceHandle) ||
     outputs.find((p) => p.id === "ac_out" && explicitTarget?.domain === "ac") ||
-    outputs.find((p) => p.domain === explicitTarget?.domain) ||
+    outputs.find(
+      (p) =>
+        p.domain === explicitTarget?.domain &&
+        p.conductor === explicitTarget?.conductor,
+    ) ||
     outputs[0];
-  const into = explicitTarget || inputs.find((p) => p.domain === out?.domain);
+  const into =
+    explicitTarget ||
+    inputs.find(
+      (p) => p.domain === out?.domain && p.conductor === out?.conductor,
+    );
   return {
     ...edge,
     sourceHandle: edge.sourceHandle || out?.id,
@@ -319,7 +357,9 @@ export function connectionError(
   if (!pa || !pb) return "The selected port does not exist.";
   if (pa.direction === "input" || pb.direction === "output")
     return "Connect an output to an input, not two outputs.";
-  if (pa.domain !== pb.domain)
+  if (pa.conductor !== pb.conductor)
+    return "Connect matching conductors: positive / live, negative / neutral, or ground.";
+  if (pa.conductor !== "ground" && pa.domain !== pb.domain)
     return "DC, battery, and AC ports cannot connect directly. Use a compatible inverter or converter.";
   if (a.type === "grid" && b.type === "grid")
     return "Do not connect two grid sources.";
