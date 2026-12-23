@@ -26,9 +26,9 @@ export type CanvasTheme = {
   gridSize: number;
 };
 export const defaultCanvasTheme: CanvasTheme = {
-  background: "#f5f7f3",
-  grid: "#c9d5cd",
-  accent: "#237f69",
+  background: "#f1f5f7",
+  grid: "#c2d3d9",
+  accent: "#1f8a8a",
   gridSize: 20,
 };
 type CanvasContextValue = {
@@ -365,7 +365,7 @@ export function CanvasSurface({
                 y={Math.min(box.start.y, box.end.y)}
                 width={Math.abs(box.end.x - box.start.x)}
                 height={Math.abs(box.end.y - box.start.y)}
-                fill="#237f6918"
+                fill="#1f8a8a1a"
                 stroke={theme.accent}
               />
             )}

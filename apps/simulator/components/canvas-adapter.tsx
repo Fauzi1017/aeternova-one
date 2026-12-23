@@ -33,7 +33,7 @@ export function CanvasAdapter({ readOnly = false }: { readOnly?: boolean }) {
       renderMode: "3d" as const,
       angle: 18,
       gridSize: 20 as const,
-      background: "#f5f7f3",
+      background: "#f1f5f7",
     };
   const { renderMode, angle, gridSize, background } = preferences;
   const customize = (patch: Partial<typeof preferences>) => {
@@ -292,8 +292,25 @@ export function CanvasAdapter({ readOnly = false }: { readOnly?: boolean }) {
             <p>Drag a component from the library, or click + to add it.</p>
           </div>
         )}
+        <div className="pin-legend" aria-hidden="true">
+          <span>
+            <i className="pin-dot dc-pos" /> DC +
+          </span>
+          <span>
+            <i className="pin-dot dc-neg" /> DC −
+          </span>
+          <span>
+            <i className="pin-dot ac-line" /> AC L
+          </span>
+          <span>
+            <i className="pin-dot ac-neutral" /> AC N
+          </span>
+          <span>
+            <i className="pin-dot earth" /> PE
+          </span>
+        </div>
         <div className="canvas-engine-caption">
-          AETERNOVA CANVAS{" "}
+          AETERNOVA 3D CANVAS{" "}
           <span>Scroll to zoom · Space + drag to pan · F to fit</span>
         </div>
       </CanvasSurface>

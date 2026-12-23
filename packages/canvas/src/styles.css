@@ -6,7 +6,7 @@
   outline: none;
 }
 .aeternova-canvas:focus-visible {
-  box-shadow: inset 0 0 0 2px #237f6970;
+  box-shadow: inset 0 0 0 2px rgba(31, 138, 138, 0.55);
 }
 .aeternova-world {
   position: absolute;
@@ -48,39 +48,45 @@
   display: flex;
   align-items: center;
   gap: 1px;
-  border: 1px solid #d6dfdb;
-  border-radius: 9px;
-  background: #fff;
-  box-shadow: 0 3px 12px #122b3410;
+  border: 1px solid #c9d8de;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px -8px rgba(16, 42, 67, 0.2);
   overflow: hidden;
   z-index: 8;
 }
 .canvas-controls button {
   border: 0;
   background: transparent;
-  min-width: 32px;
-  height: 32px;
-  font: 12px system-ui;
+  min-width: 34px;
+  height: 34px;
+  font: 600 12px system-ui;
   cursor: pointer;
-  color: #274b52;
+  color: #102a43;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 .canvas-controls button:hover {
-  background: #edf3ed;
+  background: #e6f2f2;
+  color: #1f8a8a;
 }
 .canvas-controls span {
-  font: 10px system-ui;
+  font: 600 10px system-ui;
   padding: 0 10px;
-  color: #52685b;
+  color: #466073;
+  font-variant-numeric: tabular-nums;
 }
 .canvas-connect-hint {
   position: absolute;
-  bottom: 60px;
+  bottom: 62px;
   left: 16px;
-  padding: 8px 12px;
-  background: white;
-  border: 1px solid #a9c8b8;
-  border-radius: 7px;
-  font: 11px system-ui;
+  padding: 9px 14px;
+  background: #102a43;
+  color: #f4f7fa;
+  border: 1px solid rgba(31, 138, 138, 0.65);
+  border-radius: 9px;
+  box-shadow: 0 10px 24px -10px rgba(16, 42, 67, 0.45);
+  font: 500 11px system-ui;
   z-index: 8;
 }
 .webgl-device {

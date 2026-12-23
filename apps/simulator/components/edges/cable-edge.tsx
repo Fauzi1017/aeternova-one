@@ -59,10 +59,14 @@ export const CableEdge = memo(function CableEdge({
   const color =
     data?.cable?.color ??
     (data?.conductor === "ground"
-      ? "#e5b820"
-      : data?.conductor === "negative"
-        ? "#252830"
-        : "#e44940");
+      ? "#22a055"
+      : data?.domain === "ac"
+        ? data?.conductor === "negative"
+          ? "#2563eb"
+          : "#d97706"
+        : data?.conductor === "negative"
+          ? "#1e293b"
+          : "#dc3545");
   const width = 2 + Math.sqrt(Number(data?.cable?.sizeMm2 ?? 2.5));
   const save = (next: typeof points, record = true) => {
     if (data?.readOnly || next.length > 50) return;
@@ -138,9 +142,9 @@ export const CableEdge = memo(function CableEdge({
           <path
             d={path}
             fill="none"
-            stroke="#329d7a"
+            stroke="#1f8a8a"
             strokeWidth={width + 9}
-            opacity={0.22}
+            opacity={0.28}
           />
         )}
         <path

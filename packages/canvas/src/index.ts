@@ -14,6 +14,7 @@ export {
   registerAsset,
   type AssetDefinition,
   type AssetFactory,
+  type ConnectorKind,
 } from "./assets";
 export {
   toWorld,

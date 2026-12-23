@@ -2786,44 +2786,109 @@ th {
   cursor: pointer;
 }
 
-/* Recessed terminal screws and on-demand terminal identification. */
+/* Physical conductor-coded pins/ports and rich on-demand pin identification. */
+.device-terminal {
+  width: 14px;
+  height: 14px;
+}
 .device-terminal .canvas-port.physical-handle {
-  background: linear-gradient(
-    135deg,
-    #d5dadd 0 40%,
-    #47545c 41% 53%,
-    #c4cbd0 54%
+  width: 9px !important;
+  height: 9px !important;
+  background: radial-gradient(
+    circle at 38% 35%,
+    #f6de94 0 36%,
+    #b88928 38% 68%,
+    #32424d 70%
   ) !important;
-  border: 1px solid #56646d !important;
+  border: 2px solid #1f8a8a !important;
   border-radius: 50%;
   opacity: 1;
-  box-shadow: 0 0 0 1px #ffffff80;
+  box-shadow:
+    0 1px 3px rgba(16, 42, 67, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.85);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    border-color 0.14s ease;
+}
+.device-terminal .canvas-port.physical-handle[data-conductor="positive"] {
+  border-color: #dc3545 !important;
+}
+.device-terminal .canvas-port.physical-handle[data-conductor="negative"] {
+  border-color: #1e293b !important;
+}
+.device-terminal
+  .canvas-port.physical-handle[data-domain="ac"][data-conductor="positive"] {
+  border-color: #d97706 !important;
+}
+.device-terminal
+  .canvas-port.physical-handle[data-domain="ac"][data-conductor="negative"] {
+  border-color: #2563eb !important;
+}
+.device-terminal .canvas-port.physical-handle[data-conductor="ground"] {
+  border-color: #22a055 !important;
+}
+.device-terminal .canvas-port.physical-handle[data-connector="mc4"] {
+  border-radius: 3px;
+}
+.device-terminal .canvas-port.physical-handle[data-connector="lug"] {
+  width: 10px !important;
+  height: 10px !important;
+}
+.device-terminal:hover .canvas-port.physical-handle,
+.device-terminal .canvas-port.physical-handle:focus-visible {
+  transform: translate(-50%, -50%) scale(1.28) !important;
+  box-shadow:
+    0 0 0 4px rgba(31, 138, 138, 0.28),
+    0 2px 6px rgba(16, 42, 67, 0.35);
+}
+.device-terminal .canvas-port.physical-handle.connecting {
+  transform: translate(-50%, -50%) scale(1.32) !important;
+  box-shadow: 0 0 0 5px rgba(244, 185, 66, 0.45);
+}
+.device-terminal .canvas-port.physical-handle.valid {
+  box-shadow: 0 0 0 5px rgba(31, 138, 138, 0.42);
+}
+.device-terminal .canvas-port.physical-handle.is-connected {
+  box-shadow: 0 0 0 2px rgba(31, 138, 138, 0.55);
 }
 .socket-label {
   display: none;
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 14px;
+  top: 15px;
   white-space: nowrap;
-  padding: 3px 5px;
-  border: 1px solid #cbd4d5;
-  background: #fffef6;
-  color: #33454d;
-  border-radius: 3px;
-  font: 8px/1.2 monospace;
+  padding: 4px 7px;
+  border: 1px solid rgba(31, 138, 138, 0.48);
+  background: #102a43;
+  color: #f4f7fa;
+  border-radius: 5px;
+  box-shadow: 0 6px 18px -6px rgba(16, 42, 67, 0.5);
+  font: 500 9px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
   pointer-events: none;
-  z-index: 10;
+  z-index: 12;
+}
+.socket-label b {
+  color: #f4b942;
+  font-weight: 700;
+}
+.socket-label i {
+  font-style: normal;
+  color: #66dad5;
+  margin-left: 3px;
 }
 .socket-label-top {
   top: auto;
-  bottom: 14px;
+  bottom: 15px;
 }
-.device-terminal:hover .socket-label {
+.device-terminal:hover .socket-label,
+.device-terminal.is-wiring-source .socket-label,
+.device-terminal.is-compatible:hover .socket-label {
   display: block;
 }
 .cable-segment-grip:hover {
-  fill: #eef7f2;
+  fill: #e7f4f4;
   stroke-width: 2.5;
 }
 .canvas-customize {
@@ -2834,70 +2899,128 @@ th {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 10px;
-  color: #39564e;
+  font-size: 11px;
+  color: #102a43;
 }
 .canvas-view-modes {
   display: flex;
   padding: 3px;
-  border: 1px solid #d5dfd9;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 2px 10px #203e3510;
+  border: 1px solid #c9d8de;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px -10px rgba(16, 42, 67, 0.22);
 }
 .canvas-view-modes button {
   background: transparent;
   border: 0;
-  border-radius: 5px;
-  padding: 7px 10px;
+  border-radius: 7px;
+  padding: 7px 11px;
   font: inherit;
-  color: inherit;
+  font-weight: 500;
+  color: #466073;
   cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 .canvas-view-modes button[aria-pressed="true"] {
-  background: #e3eee6;
-  color: #1d654f;
+  background: #102a43;
+  color: #f4b942;
   font-weight: 600;
 }
 .canvas-customize details {
-  background: #fff;
-  border: 1px solid #d5dfd9;
-  border-radius: 8px;
-  min-width: 120px;
-  padding: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid #c9d8de;
+  border-radius: 10px;
+  min-width: 128px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 18px -10px rgba(16, 42, 67, 0.2);
 }
 .canvas-customize summary {
   cursor: pointer;
+  font-weight: 600;
+  color: #102a43;
 }
 .canvas-settings-fields {
   display: grid;
   gap: 12px;
   padding-top: 14px;
-  min-width: 150px;
+  min-width: 158px;
 }
 .canvas-settings-fields label {
   display: grid;
   gap: 5px;
+  font-size: 11px;
+  color: #355064;
 }
 .canvas-settings-fields input,
 .canvas-settings-fields select {
-  max-width: 160px;
+  max-width: 164px;
   width: 100%;
+}
+.pin-legend {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px;
+  border: 1px solid #c9d8de;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px -10px rgba(16, 42, 67, 0.18);
+  font-size: 10px;
+  font-weight: 600;
+  color: #254055;
+  pointer-events: none;
+}
+.pin-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pin-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f0d07a;
+  border: 2px solid #1f8a8a;
+}
+.pin-dot.dc-pos {
+  border-color: #dc3545;
+}
+.pin-dot.dc-neg {
+  border-color: #1e293b;
+}
+.pin-dot.ac-line {
+  border-color: #d97706;
+}
+.pin-dot.ac-neutral {
+  border-color: #2563eb;
+}
+.pin-dot.earth {
+  border-color: #22a055;
 }
 .canvas-engine-caption {
   position: absolute;
-  bottom: 25px;
+  bottom: 24px;
   right: 20px;
-  font-size: 8px;
+  font-size: 9px;
+  font-weight: 600;
   letter-spacing: 1px;
-  color: #5e7a6c;
+  color: #1f8a8a;
   pointer-events: none;
 }
 .canvas-engine-caption span {
   margin-left: 12px;
-  font-size: 9px;
+  font-size: 10px;
+  font-weight: 400;
   letter-spacing: 0;
-  color: #52685b;
+  color: #4c6475;
 }
 .device-terminal .canvas-port {
   cursor: crosshair;
@@ -2905,6 +3028,11 @@ th {
 }
 .device-terminal .canvas-port:disabled {
   cursor: default;
+}
+@media (max-width: 900px) {
+  .pin-legend {
+    display: none;
+  }
 }
 @media (max-width: 700px) {
   .canvas-engine-caption {
@@ -2920,4 +3048,12 @@ th {
   }
 }
 
-.canvas-renderer-note { padding: 10px; background: #fff8df; border: 1px solid #e0d1a0; border-radius: 6px; color: #635226; }
+.canvas-renderer-note {
+  padding: 8px 12px;
+  background: #fff7e0;
+  border: 1px solid #e6c46a;
+  border-radius: 8px;
+  color: #5c4209;
+  font-weight: 500;
+}
+

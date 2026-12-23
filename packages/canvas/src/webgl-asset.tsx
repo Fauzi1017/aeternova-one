@@ -3,10 +3,15 @@ import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import type { ProjectNode } from "@aeternova/schema";
 import { assetCamera, createDeviceAsset, disposeAsset } from "./assets";
+
 // One shared WebGL context for the entire design, including large projects.
 let renderer: THREE.WebGLRenderer | null = null;
 let users = 0;
 let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+
+const RENDER_WIDTH = 560;
+const RENDER_HEIGHT = 420;
+
 function getRenderer() {
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({
@@ -14,14 +19,15 @@ function getRenderer() {
       antialias: true,
       preserveDrawingBuffer: true,
     });
-    renderer.setSize(480, 360, false);
+    renderer.setSize(RENDER_WIDTH, RENDER_HEIGHT, false);
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
+    renderer.toneMappingExposure = 1.22;
   }
   return renderer;
 }
+
 export const WebGLAsset = memo(
   function WebGLAsset({
     node,
@@ -38,6 +44,7 @@ export const WebGLAsset = memo(
   }) {
     const canvas = useRef<HTMLCanvasElement>(null);
     const [failed, setFailed] = useState(false);
+
     useEffect(() => {
       users++;
       if (releaseTimer) clearTimeout(releaseTimer);
@@ -53,6 +60,7 @@ export const WebGLAsset = memo(
           }, 500);
       };
     }, []);
+
     useEffect(() => {
       let asset: THREE.Group | undefined;
       try {
@@ -60,16 +68,28 @@ export const WebGLAsset = memo(
         if (webgl.getContext().isContextLost())
           throw new Error("WebGL context unavailable");
         const scene = new THREE.Scene();
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x526d72, 2.5));
-        const light = new THREE.DirectionalLight(0xffffff, 3);
-        light.position.set(-3, 5, 6);
-        scene.add(light);
+
+        // 3-point PBR studio lighting: daylight fill + warm solar key + Aeternova Teal rim + bottom pin fill
+        scene.add(new THREE.HemisphereLight(0xf7fbff, 0x2a4654, 2.05));
+
+        const keyLight = new THREE.DirectionalLight(0xfffaf0, 2.75);
+        keyLight.position.set(-3.5, 5.5, 6.5);
+        scene.add(keyLight);
+
+        const tealRim = new THREE.DirectionalLight(0x4fd1c5, 1.35);
+        tealRim.position.set(4.8, 2.2, -3.2);
+        scene.add(tealRim);
+
+        const pinBounce = new THREE.DirectionalLight(0xfff2d6, 0.72);
+        pinBounce.position.set(1.2, -3.8, 4.5);
+        scene.add(pinBounce);
+
         asset = createDeviceAsset(node, powered);
         scene.add(asset);
         webgl.render(scene, assetCamera(angle));
         const ctx = canvas.current?.getContext("2d");
         if (!ctx) throw new Error("Canvas unavailable");
-        ctx.clearRect(0, 0, 480, 360);
+        ctx.clearRect(0, 0, RENDER_WIDTH, RENDER_HEIGHT);
         ctx.drawImage(webgl.domElement, 0, 0);
       } catch {
         setFailed(true);
@@ -78,12 +98,13 @@ export const WebGLAsset = memo(
         if (asset) disposeAsset(asset);
       }
     }, [node, powered, angle, onUnavailable]);
+
     if (failed) return <>{fallback}</>;
     return (
       <canvas
         ref={canvas}
-        width={480}
-        height={360}
+        width={RENDER_WIDTH}
+        height={RENDER_HEIGHT}
         className="webgl-device"
         data-renderer="webgl"
         role="img"

@@ -1,7 +1,12 @@
 import { useCanvas, assetPorts } from "@aeternova/canvas";
 const Position = { Top: "top", Bottom: "bottom" } as const;
-import { portsFor, getDefinition } from "@aeternova/component-catalog";
+import {
+  portsFor,
+  getDefinition,
+  connectionError,
+} from "@aeternova/component-catalog";
 import type { ProjectNode, ProjectEdge } from "@aeternova/schema";
+import { useEditor } from "../../stores/editor";
 import { ART_WIDTH, ART_HEIGHT } from "./device-art";
 
 /** Coordinates in SVG units; percentage positioning keeps artwork and handles aligned. */
@@ -124,22 +129,64 @@ export function Terminals({
         (e.source === node.id && e.sourceHandle === port.id) ||
         (e.target === node.id && e.targetHandle === port.id),
     );
+    const connector =
+      "connector" in port && typeof port.connector === "string"
+        ? port.connector
+        : "screw";
+    const groupLabel =
+      "groupLabel" in port && typeof port.groupLabel === "string"
+        ? port.groupLabel
+        : port.id.split(":")[0].toUpperCase();
+    const isSource =
+      canvas.activePort?.nodeId === node.id &&
+      canvas.activePort?.handle === port.id;
+    const isCompatible = (() => {
+      if (
+        !canvas.activePort ||
+        connected ||
+        isSource ||
+        canvas.activePort.nodeId === node.id
+      )
+        return false;
+      const allNodes = useEditor.getState().project.nodes;
+      const forward = !connectionError(allNodes, {
+        id: "preview",
+        source: canvas.activePort.nodeId,
+        sourceHandle: canvas.activePort.handle,
+        target: node.id,
+        targetHandle: port.id,
+      });
+      if (forward) return true;
+      return !connectionError(allNodes, {
+        id: "preview",
+        source: node.id,
+        sourceHandle: port.id,
+        target: canvas.activePort.nodeId,
+        targetHandle: canvas.activePort.handle,
+      });
+    })();
     return (
       <div
         key={port.id}
-        className={`device-terminal ${connected ? "is-connected" : ""}`}
+        className={`device-terminal ${connected ? "is-connected" : ""} ${isSource ? "is-wiring-source" : ""} ${isCompatible ? "is-compatible" : ""}`}
+        data-conductor={port.conductor ?? "positive"}
+        data-domain={port.domain}
+        data-connector={connector}
         style={{
           left: `${(port.x / ART_WIDTH) * 100}%`,
           top: `${(port.y / ART_HEIGHT) * 100}%`,
         }}
       >
         <span className={`socket-label socket-label-${port.position}`}>
-          {port.id.split(":")[0]} · {port.label}
+          <b>{groupLabel}</b> · {port.label} <i>{connector.toUpperCase()}</i>
         </span>
         <button
           type="button"
-          className={`canvas-port physical-handle ${connected ? "is-connected" : ""}`}
+          className={`canvas-port physical-handle ${connected ? "is-connected" : ""} ${isSource ? "connecting" : ""} ${isCompatible ? "valid" : ""}`}
           data-port={port.id}
+          data-conductor={port.conductor ?? "positive"}
+          data-domain={port.domain}
+          data-connector={connector}
           disabled={readOnly || connected}
           onPointerDown={(event) => {
             event.stopPropagation();
@@ -181,7 +228,7 @@ export function Terminals({
             if (canvas.activePort) canvas.finishPort(endpoint);
             else canvas.beginPort(endpoint);
           }}
-          title={`${port.id}: ${port.label} · ${port.domain.toUpperCase()} · ${connected ? "occupied" : "connect cable"}`}
+          title={`${groupLabel} (${port.id}) · ${port.label} · ${connector.toUpperCase()} · ${port.domain.toUpperCase()} · ${connected ? "occupied" : "connect cable"}`}
           aria-label={`${String(node.data.name)} ${port.id} ${port.label} terminal`}
           style={{
             position: "absolute",
