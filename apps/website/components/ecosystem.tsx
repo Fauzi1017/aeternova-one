@@ -56,7 +56,7 @@ export function Ecosystem() {
   return (
     <section className="ecosystem section">
       <div className="container">
-        <div className="ecosystem-top">
+        <div className="ecosystem-top" data-reveal="">
           <div>
             <Label>
               <T>{"CONNECTED BY DESIGN"}</T>
@@ -77,13 +77,24 @@ export function Ecosystem() {
             </T>
           </p>
         </div>
-        <div className="energy-flow" aria-label={t("Tahapan ekosistem energi")}>
+        <div className="energy-track" aria-hidden="true">
+          <span
+            className="energy-track-fill"
+            style={{ width: `${((active + 1) / nodes.length) * 100}%` }}
+          />
+        </div>
+        <div
+          className="energy-flow"
+          aria-label={t("Tahapan ekosistem energi")}
+          data-reveal=""
+        >
           {nodes.map((n, i) => (
             <div
-              className={`energy-node ${active === i ? "active" : ""}`}
+              className={`energy-node ${active === i ? "active" : ""} ${i < active ? "passed" : ""}`}
               key={n.name}
             >
               <button
+                type="button"
                 onClick={() => setActive(i)}
                 onMouseEnter={() => setActive(i)}
                 aria-pressed={active === i}
@@ -91,12 +102,15 @@ export function Ecosystem() {
                   active === i ? "energy-description" : undefined
                 }
               >
-                <n.icon size={30} />
+                <span className="energy-step-index" aria-hidden="true">
+                  0{i + 1}
+                </span>
+                <n.icon size={28} />
                 <span>
                   <T>{n.name}</T>
                 </span>
               </button>
-              <T>{i < 5 && <ArrowRight className="flow-arrow" size={18} />}</T>
+              <T>{i < 5 && <ArrowRight className="flow-arrow" size={16} />}</T>
             </div>
           ))}
         </div>
@@ -104,6 +118,7 @@ export function Ecosystem() {
           id="energy-description"
           className="energy-description"
           aria-live="polite"
+          data-reveal=""
         >
           <span>
             <T>{nodes[active].title}</T>

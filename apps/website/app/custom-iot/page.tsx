@@ -25,14 +25,20 @@ export default function IoT() {
         title="Connect what matters. Automate what slows you down."
         copy="Dari sensor dan gateway hingga dashboard, alert, dan kontrol—Aeternova membangun sistem IoT sesuai lingkungan, proses, dan target operasional Anda."
       />
-      <div className="container feature-photo">
-        <Image
-          src="/images/iot.jpg"
-          alt="Detail sirkuit elektronik sebagai ilustrasi perangkat IoT"
-          fill
-          priority
-          sizes="90vw"
-        />
+      <div className="container feature-photo" data-reveal="">
+        <div
+          className="parallax-media"
+          data-parallax="0.32"
+          data-parallax-max="40"
+        >
+          <Image
+            src="/images/iot.jpg"
+            alt="Detail sirkuit elektronik sebagai ilustrasi perangkat IoT"
+            fill
+            priority
+            sizes="90vw"
+          />
+        </div>
         <Button href="/contact?service=iot">
           <T>{"Diskusikan Use Case"}</T>
         </Button>

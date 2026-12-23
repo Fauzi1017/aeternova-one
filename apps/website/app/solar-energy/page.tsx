@@ -49,14 +49,20 @@ export default function Solar() {
         title="Solar that fits today—and grows with tomorrow."
         copy="Mulai dari 500 W, dirancang berdasarkan profil beban, kondisi lokasi, target penghematan, dan kebutuhan backup Anda."
       />
-      <div className="container feature-photo">
-        <Image
-          src="/images/solar-hero.jpg"
-          alt="Foto ilustrasi deretan panel surya di lahan terbuka"
-          fill
-          priority
-          sizes="90vw"
-        />
+      <div className="container feature-photo" data-reveal="">
+        <div
+          className="parallax-media"
+          data-parallax="0.32"
+          data-parallax-max="40"
+        >
+          <Image
+            src="/images/solar-hero.jpg"
+            alt="Foto ilustrasi deretan panel surya di lahan terbuka"
+            fill
+            priority
+            sizes="90vw"
+          />
+        </div>
         <Button href="/contact?service=solar">
           <T>{"Hitung Kebutuhan Solar"}</T>
         </Button>

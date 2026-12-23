@@ -15,6 +15,7 @@ import { Ecosystem } from "@/components/ecosystem";
 import {
   Button,
   Label,
+  LogoArcWatermark,
   SectionTitle,
   Values,
   Process,
@@ -35,6 +36,7 @@ export default function Home() {
       <section className="hero">
         <HeroMedia />
         <div className="hero-overlay" />
+        <LogoArcWatermark className="hero-watermark" speed={0.22} rotate={10} />
         <div className="container hero-content">
           <Label>
             <T>{"SOLAR ENERGY × CUSTOM IoT"}</T>
@@ -113,7 +115,7 @@ export default function Home() {
         </div>
       </div>
       <section className="section container intro" id="introduction">
-        <div>
+        <div data-reveal="">
           <Label>
             <T>{"ENERGY. INTELLIGENCE. TOGETHER."}</T>
           </Label>
@@ -128,11 +130,11 @@ export default function Home() {
             <T>{" ecosystem. "}</T>
           </h2>
         </div>
-        <div className="intro-copy">
+        <div className="intro-copy" data-reveal="">
           <span className="mini-orbit">
-            <Sun size={27} />
+            <Sun size={26} />
             <span />
-            <Radio size={27} />
+            <Radio size={26} />
           </span>
           <p>
             <T>
@@ -160,13 +162,19 @@ export default function Home() {
             label="TWO CAPABILITIES. ONE VISION."
             title="Cleaner energy. Smarter possibilities."
           />
-          <div className="solution-showcase solar-showcase">
-            <Image
-              src="/images/solar-hero.jpg"
-              alt="Foto ilustrasi instalasi panel surya di area terbuka"
-              fill
-              sizes="(max-width: 768px) 100vw, 90vw"
-            />
+          <div className="solution-showcase solar-showcase" data-reveal="">
+            <div
+              className="parallax-media"
+              data-parallax="0.34"
+              data-parallax-max="42"
+            >
+              <Image
+                src="/images/solar-hero.jpg"
+                alt="Foto ilustrasi instalasi panel surya di area terbuka"
+                fill
+                sizes="(max-width: 768px) 100vw, 90vw"
+              />
+            </div>
             <div className="solution-shade" />
             <div className="solution-content">
               <span className="solution-number">
@@ -200,7 +208,11 @@ export default function Home() {
                 <T>{"Explore Solar Energy"}</T>
               </Button>
             </div>
-            <div className="solution-caption">
+            <div
+              className="solution-caption"
+              data-parallax="-0.14"
+              data-parallax-max="18"
+            >
               <span>
                 <T>{"DESIGNED TO SCALE"}</T>
               </span>
@@ -211,13 +223,19 @@ export default function Home() {
               </strong>
             </div>
           </div>
-          <div className="solution-showcase iot-showcase">
-            <Image
-              src="/images/iot.jpg"
-              alt="Foto ilustrasi sirkuit elektronik untuk integrasi perangkat IoT"
-              fill
-              sizes="(max-width: 768px) 100vw, 90vw"
-            />
+          <div className="solution-showcase iot-showcase" data-reveal="">
+            <div
+              className="parallax-media"
+              data-parallax="0.34"
+              data-parallax-max="42"
+            >
+              <Image
+                src="/images/iot.jpg"
+                alt="Foto ilustrasi sirkuit elektronik untuk integrasi perangkat IoT"
+                fill
+                sizes="(max-width: 768px) 100vw, 90vw"
+              />
+            </div>
             <div className="solution-shade" />
             <div className="solution-content">
               <span className="solution-number">
@@ -251,8 +269,14 @@ export default function Home() {
                 <T>{"Explore Custom IoT"}</T>
               </Button>
             </div>
-            <div className="iot-orbit" aria-hidden="true">
-              <Radio size={50} />
+            <div
+              className="iot-orbit"
+              data-parallax="-0.18"
+              data-parallax-rotate="14"
+              data-parallax-max="22"
+              aria-hidden="true"
+            >
+              <Radio size={48} />
               <span className="orbit-dot" />
             </div>
             <span className="concept-label">
@@ -268,7 +292,7 @@ export default function Home() {
           label="BUILT FOR THE REAL WORLD"
           title="Real challenges. Thoughtful solutions."
         />
-        <div className="project-empty">
+        <div className="project-empty" data-reveal="">
           <div className="project-symbol">
             <Sun />
             <Radio />

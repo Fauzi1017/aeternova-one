@@ -4,6 +4,7 @@ import { LanguageProvider } from "@/components/language";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Header } from "@/components/header";
+import { ScrollEngine } from "@/components/parallax";
 import { Footer, JsonLd } from "@/components/ui";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -40,6 +41,7 @@ export default async function Layout({
     <html lang={locale} className={`${manrope.variable} ${inter.variable}`}>
       <body id="top">
         <LanguageProvider initialLocale={locale}>
+          <ScrollEngine />
           <a href="#main" className="skip-link">
             <T>{" Langsung ke konten "}</T>
           </a>

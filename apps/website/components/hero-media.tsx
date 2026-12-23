@@ -29,28 +29,30 @@ export function HeroMedia() {
   return (
     <>
       <div className="hero-media">
-        <Image
-          src={site.poster}
-          alt="Hamparan panel surya di bawah langit terbuka — foto ilustrasi"
-          fill
-          priority
-          sizes="100vw"
-          quality={85}
-        />
-        {enabled && !paused && (
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster={site.poster}
-            aria-hidden="true"
-          >
-            {site.webm && <source src={site.webm} type="video/webm" />}
-            {site.mp4 && <source src={site.mp4} type="video/mp4" />}
-          </video>
-        )}
+        <div className="hero-media-layer">
+          <Image
+            src={site.poster}
+            alt="Hamparan panel surya di bawah langit terbuka — foto ilustrasi"
+            fill
+            priority
+            sizes="100vw"
+            quality={85}
+          />
+          {enabled && !paused && (
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={site.poster}
+              aria-hidden="true"
+            >
+              {site.webm && <source src={site.webm} type="video/webm" />}
+              {site.mp4 && <source src={site.mp4} type="video/mp4" />}
+            </video>
+          )}
+        </div>
       </div>
       {enabled && (
         <button
