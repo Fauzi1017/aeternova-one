@@ -9,8 +9,8 @@ let renderer: THREE.WebGLRenderer | null = null;
 let users = 0;
 let releaseTimer: ReturnType<typeof setTimeout> | undefined;
 
-const RENDER_WIDTH = 560;
-const RENDER_HEIGHT = 420;
+const RENDER_WIDTH = 600;
+const RENDER_HEIGHT = 450;
 
 function getRenderer() {
   if (!renderer) {
@@ -22,8 +22,7 @@ function getRenderer() {
     renderer.setSize(RENDER_WIDTH, RENDER_HEIGHT, false);
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.22;
+    renderer.toneMapping = THREE.NoToneMapping;
   }
   return renderer;
 }
@@ -69,20 +68,16 @@ export const WebGLAsset = memo(
           throw new Error("WebGL context unavailable");
         const scene = new THREE.Scene();
 
-        // 3-point PBR studio lighting: daylight fill + warm solar key + Aeternova Teal rim + bottom pin fill
-        scene.add(new THREE.HemisphereLight(0xf7fbff, 0x2a4654, 2.05));
+        // Crisp cel-shaded illustration lighting: clean ambient base + angled top-left key + subtle teal bounce
+        scene.add(new THREE.AmbientLight(0xfffdf8, 0.92));
 
-        const keyLight = new THREE.DirectionalLight(0xfffaf0, 2.75);
-        keyLight.position.set(-3.5, 5.5, 6.5);
+        const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.95);
+        keyLight.position.set(-4.2, 6.4, 5.4);
         scene.add(keyLight);
 
-        const tealRim = new THREE.DirectionalLight(0x4fd1c5, 1.35);
-        tealRim.position.set(4.8, 2.2, -3.2);
-        scene.add(tealRim);
-
-        const pinBounce = new THREE.DirectionalLight(0xfff2d6, 0.72);
-        pinBounce.position.set(1.2, -3.8, 4.5);
-        scene.add(pinBounce);
+        const tealBounce = new THREE.DirectionalLight(0xdff5f5, 0.42);
+        tealBounce.position.set(4.6, 1.6, -2.4);
+        scene.add(tealBounce);
 
         asset = createDeviceAsset(node, powered);
         scene.add(asset);

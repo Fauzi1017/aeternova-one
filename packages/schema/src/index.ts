@@ -177,7 +177,7 @@ export const projectSchema = z
           background: z
             .string()
             .regex(/^#[0-9a-fA-F]{6}$/)
-            .default("#f5f7f3"),
+            .default("#f6efe2"),
         })
         .optional(),
       timezone: z.literal("Asia/Jakarta").default("Asia/Jakarta"),

@@ -59,15 +59,15 @@ export const CableEdge = memo(function CableEdge({
   const color =
     data?.cable?.color ??
     (data?.conductor === "ground"
-      ? "#22a055"
+      ? "#23a85c"
       : data?.domain === "ac"
         ? data?.conductor === "negative"
-          ? "#2563eb"
-          : "#d97706"
+          ? "#2c6ee6"
+          : "#e59a24"
         : data?.conductor === "negative"
-          ? "#1e293b"
-          : "#dc3545");
-  const width = 2 + Math.sqrt(Number(data?.cable?.sizeMm2 ?? 2.5));
+          ? "#263449"
+          : "#e04646");
+  const width = 2.4 + Math.sqrt(Number(data?.cable?.sizeMm2 ?? 2.5));
   const save = (next: typeof points, record = true) => {
     if (data?.readOnly || next.length > 50) return;
     const state = useEditor.getState();
@@ -142,11 +142,22 @@ export const CableEdge = memo(function CableEdge({
           <path
             d={path}
             fill="none"
-            stroke="#1f8a8a"
-            strokeWidth={width + 9}
-            opacity={0.28}
+            stroke="#1f9b98"
+            strokeWidth={width + 11}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity={0.32}
           />
         )}
+        {/* Crisp dark-navy technical-illustration ink outline around every cable */}
+        <path
+          d={path}
+          fill="none"
+          stroke="#18213d"
+          strokeWidth={width + 2.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
         <path
           id={id}
           className="cable-path"
@@ -156,6 +167,16 @@ export const CableEdge = memo(function CableEdge({
           strokeWidth={width}
           strokeLinecap="round"
           strokeLinejoin="round"
+        />
+        {/* Subtle cel specular highlight along cable center */}
+        <path
+          d={path}
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.34)"
+          strokeWidth={Math.max(0.9, width * 0.24)}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pointerEvents="none"
         />
         <path
           className="cable-hit"
@@ -181,9 +202,9 @@ export const CableEdge = memo(function CableEdge({
               width={10}
               height={10}
               rx={2}
-              fill="white"
-              stroke={color}
-              strokeWidth={1.5}
+              fill="#fdfaf4"
+              stroke="#18213d"
+              strokeWidth={1.6}
               style={{
                 cursor: horizontal ? "ns-resize" : "ew-resize",
                 pointerEvents: "all",
@@ -230,35 +251,61 @@ export const CableEdge = memo(function CableEdge({
         { x: sourceX, y: sourceY, top: sourcePosition === "top" },
         { x: targetX, y: targetY, top: targetPosition === "top" },
       ].map((point, index) => (
-        <g
-          key={index}
-          className="cable-wire-marker"
-          transform={`translate(${point.x}, ${point.y + (point.top ? -12 : 12)})`}
-          pointerEvents="none"
-        >
+        <g key={index} pointerEvents="none">
+          {/* Shrouded Dupont/MC4 boot cap seated on the port */}
           <rect
-            x={-9}
-            y={-4}
-            width={18}
+            x={point.x - 4.2}
+            y={point.y + (point.top ? -7.5 : -0.5)}
+            width={8.4}
             height={8}
-            rx={1.5}
-            fill="#e9c668"
-            stroke="#b59647"
-            strokeWidth={0.6}
+            rx={1.8}
+            fill="#182d4a"
+            stroke="#18213d"
+            strokeWidth={1.2}
           />
-          <text
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize={5}
-            fontFamily="monospace"
-            fill="#463d27"
+          <rect
+            x={point.x - 3}
+            y={point.y + (point.top ? -5.8 : 1.2)}
+            width={6}
+            height={2.2}
+            rx={0.6}
+            fill={color}
+          />
+          <g
+            className="cable-wire-marker"
+            transform={`translate(${point.x}, ${point.y + (point.top ? -14.5 : 14.5)})`}
           >
-            {data?.wireLabel}
-          </text>
+            <rect
+              x={-9.5}
+              y={-4.5}
+              width={19}
+              height={9}
+              rx={2}
+              fill="#f4d06f"
+              stroke="#18213d"
+              strokeWidth={1}
+            />
+            <text
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={5.5}
+              fontWeight={700}
+              fontFamily="ui-monospace, monospace"
+              fill="#18213d"
+            >
+              {data?.wireLabel}
+            </text>
+          </g>
         </g>
       ))}
       {data?.running && data.conductor !== "ground" && (
-        <circle r={3} fill="#fff3a4" pointerEvents="none">
+        <circle
+          r={3.4}
+          fill="#ffe484"
+          stroke="#18213d"
+          strokeWidth={1}
+          pointerEvents="none"
+        >
           <animateMotion dur="2.8s" repeatCount="indefinite" path={path} />
         </circle>
       )}

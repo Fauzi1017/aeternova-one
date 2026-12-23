@@ -26,9 +26,9 @@ export type CanvasTheme = {
   gridSize: number;
 };
 export const defaultCanvasTheme: CanvasTheme = {
-  background: "#f1f5f7",
-  grid: "#c2d3d9",
-  accent: "#1f8a8a",
+  background: "#f6efe2",
+  grid: "#d8cbb6",
+  accent: "#1f9b98",
   gridSize: 20,
 };
 type CanvasContextValue = {
@@ -240,7 +240,7 @@ export function CanvasSurface({
         aria-label="Interactive energy design canvas"
         style={{
           backgroundColor: theme.background,
-          backgroundImage: `radial-gradient(${theme.grid} 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(${theme.grid}66 1px, transparent 1px), linear-gradient(90deg, ${theme.grid}66 1px, transparent 1px)`,
           backgroundSize: `${theme.gridSize * viewport.zoom}px ${theme.gridSize * viewport.zoom}px`,
           backgroundPosition: `${viewport.x}px ${viewport.y}px`,
         }}

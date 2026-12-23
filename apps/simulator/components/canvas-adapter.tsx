@@ -33,7 +33,7 @@ export function CanvasAdapter({ readOnly = false }: { readOnly?: boolean }) {
       renderMode: "3d" as const,
       angle: 18,
       gridSize: 20 as const,
-      background: "#f1f5f7",
+      background: "#f6efe2",
     };
   const { renderMode, angle, gridSize, background } = preferences;
   const customize = (patch: Partial<typeof preferences>) => {
