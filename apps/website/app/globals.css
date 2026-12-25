@@ -2703,6 +2703,441 @@ footer {
   }
 }
 
+/* ==========================================================================
+   24-Hour Continuous 3D Solar Home Journey (Existing Aeternova DS Tokens)
+   ========================================================================== */
+.solar-journey-track {
+  position: relative;
+  background: var(--navy-950);
+  color: var(--text-light);
+}
+
+.solar-stage-sticky {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.solar-stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.solar-stage-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 72% 28%, rgba(244, 185, 66, 0.22), transparent 46%),
+    radial-gradient(circle at 26% 74%, rgba(31, 138, 138, 0.2), transparent 52%),
+    linear-gradient(160deg, var(--navy-800) 0%, var(--navy-950) 100%);
+}
+
+.solar-stage-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 21, 35, 0.72) 0%,
+      rgba(8, 21, 35, 0.22) 48%,
+      rgba(8, 21, 35, 0.42) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 21, 35, 0.56) 0%,
+      rgba(8, 21, 35, 0.06) 24%,
+      rgba(8, 21, 35, 0.12) 76%,
+      rgba(8, 21, 35, 0.82) 100%
+    );
+}
+
+/* Right-side Interactive 24-Hour Timeline Rail */
+.day-rail {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.day-rail-eyebrow {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--gold-300);
+  text-transform: uppercase;
+  padding-right: 4px;
+}
+
+.day-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  background: rgba(8, 21, 35, 0.78);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+
+.day-rail-item {
+  display: grid;
+  grid-template-columns: auto 24px auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: #b8cada;
+  font-size: 11px;
+  text-align: right;
+  transition:
+    background 0.22s var(--ease-out),
+    border-color 0.22s var(--ease-out),
+    color 0.22s var(--ease-out);
+}
+
+.day-rail-item:hover {
+  color: var(--text-light);
+  background: rgba(244, 247, 250, 0.06);
+}
+
+.day-rail-item.is-active {
+  background: rgba(16, 42, 67, 0.92);
+  border-color: rgba(244, 185, 66, 0.55);
+  color: var(--text-light);
+}
+
+.day-rail-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-rail-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(244, 247, 250, 0.08);
+  color: #b8cada;
+}
+
+.day-rail-item.is-active .day-rail-dot {
+  background: var(--brand-gold);
+  color: var(--navy-950);
+}
+
+.day-rail-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Bottom Live House Energy Telemetry Bar */
+.day-telemetry-bar {
+  position: absolute;
+  left: 48px;
+  bottom: 24px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: rgba(8, 21, 35, 0.86);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 40px -16px rgba(4, 12, 22, 0.72);
+  max-width: calc(100% - 96px);
+}
+
+.day-telemetry-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold-300);
+}
+
+.day-telemetry-clock strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-light);
+}
+
+.day-telemetry-clock span {
+  font-size: 11px;
+  color: #b8cada;
+  letter-spacing: 0.04em;
+}
+
+.day-telemetry-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-strong);
+}
+
+.day-telemetry-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.day-telemetry-stat span {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #b8cada;
+}
+
+.day-telemetry-stat strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-light);
+}
+
+.day-telemetry-stat strong.tone-gold {
+  color: var(--gold-300);
+}
+
+.day-telemetry-stat strong.tone-teal {
+  color: var(--teal-300);
+}
+
+/* Scroll Chapters Overlay */
+.solar-chapters {
+  position: relative;
+  z-index: 2;
+  margin-top: -100dvh;
+  pointer-events: none;
+}
+
+.journey-chapter {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  padding: 96px 0 132px;
+}
+
+.chapter-hero {
+  min-height: 100dvh;
+  padding-top: 118px;
+  padding-bottom: 112px;
+}
+
+.chapter-hero-inner {
+  display: flex;
+  align-items: center;
+}
+
+.chapter-hero-copy {
+  pointer-events: auto;
+  max-width: 600px;
+}
+
+.chapter-hero-copy h1 {
+  font-size: clamp(44px, 5.4vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  color: var(--text-light);
+  margin-bottom: 22px;
+}
+
+.chapter-hero-copy h1 span {
+  color: var(--brand-gold);
+}
+
+.chapter-hero-copy > p {
+  font-size: clamp(15px, 1.35vw, 17px);
+  color: #d6e2ec;
+  max-width: 500px;
+  margin-bottom: 30px;
+}
+
+.journey-scroll-hint {
+  margin-top: 34px;
+  display: inline-flex;
+  pointer-events: auto;
+}
+
+.journey-chapter.align-left .container {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.journey-chapter.align-right .container {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 176px;
+}
+
+.chapter-card {
+  pointer-events: auto;
+  width: min(476px, 100%);
+  padding: 34px 34px 32px;
+  border-radius: var(--radius-lg);
+  background: rgba(8, 21, 35, 0.84);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 247, 250, 0.1),
+    0 28px 60px -24px rgba(4, 12, 22, 0.78);
+}
+
+.chapter-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.chapter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.chapter-badge.tone-teal {
+  color: var(--teal-300);
+}
+
+.chapter-clock-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #d6e2ec;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(244, 247, 250, 0.08);
+  border: 1px solid var(--border);
+}
+
+.chapter-card h2 {
+  font-size: clamp(28px, 2.8vw, 38px);
+  line-height: 1.15;
+  color: var(--text-light);
+  margin-bottom: 14px;
+}
+
+.chapter-card h2 .serif {
+  color: var(--brand-gold);
+}
+
+.chapter-card > p {
+  color: #c4d5e3;
+  font-size: 14.5px;
+  line-height: 1.72;
+  margin-bottom: 24px;
+}
+
+.chapter-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 0;
+  margin-bottom: 22px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.chapter-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chapter-metrics strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-heading), Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold-300);
+  letter-spacing: -0.02em;
+}
+
+.chapter-metrics span {
+  font-size: 11px;
+  color: #b8cada;
+}
+
+.chapter-card .tags {
+  margin-bottom: 22px;
+}
+
+.chapter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+@media (max-width: 1180px) {
+  .day-rail {
+    display: none;
+  }
+  .journey-chapter.align-right .container {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .day-telemetry-bar {
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    max-width: none;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+  }
+  .day-telemetry-clock span,
+  .day-telemetry-divider,
+  .day-telemetry-stat.hide-xs {
+    display: none;
+  }
+  .journey-chapter {
+    min-height: 92dvh;
+    padding: 108px 0 96px;
+    align-items: flex-end;
+  }
+  .chapter-hero {
+    align-items: center;
+    padding-top: 112px;
+    padding-bottom: 92px;
+  }
+  .chapter-card {
+    padding: 24px 20px;
+  }
+  .chapter-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
